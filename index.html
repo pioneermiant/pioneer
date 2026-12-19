@@ -907,7 +907,7 @@ function permsOf(u){if(!u)return{};if(u.owner||(u.role==='admin'&&!u.perms))retu
 const ACTV=()=>{try{const x=S&&S.sub;return (x&&x.act)||'both'}catch(e){return 'both'}};
 const ACT_OFF_GROUPS={maint:['المستهلكات'],cons:['الشغل']};
 const ACT_OFF_PERMS={maint:['cons_sales','offers','quotes','pricelists','price_tiers','shop_clients','orders_manage','orders_work'],cons:['contracts','contract_grace','requests','reports_write','reports_all','inspections','prices_edit','devices','client_parts','ext_repair']};
-const ACT_OFF_TABS={maint:['orders','freon','offers','quotes','pricelists','plord','quote'],cons:['requests','webreq','webreqcfg','reports','contracts','new','insp','inspf','inspv','view','devices']};
+const ACT_OFF_TABS={maint:['orders','freon','offers','quotes','pricelists','plord','quote'],cons:['requests','webreq','webreqcfg','reports','contracts','new','insp','inspf','inspv','view','devices','paper']};
 const ACT_OFF_MODS={maint:['freon','quotes','pricelists','pricetiers'],cons:['contracts','devscan','devices']};
 const ACT_OFF_CP={maint:['shop'],cons:['req','contract','reports','warranty','rate']};
 let _PERM_G=null;
@@ -1144,9 +1144,9 @@ const TABS=[
  ['me','حسابي',()=>!!ME&&!isClinic()],
  ['import','استيراد من Excel',()=>can('settings')||isDev(ME)]
 ];
-const SUBVIEW={officeplan:'office',quote:'quotes',plord:'pricelists',new:'reports',insp:'reports',branch:'clients',inspf:'reports',inspv:'reports',test:'tests',tgrade:'tests',empf:'emps',devh:'clients',perfu:'perf',view:'reports',edit:'reports',client:'clients',dev:'devices',sdev:'devices',supplier:'suppliers',cust:'custody',psale:'psales'};
+const SUBVIEW={paper:'reports',officeplan:'office',quote:'quotes',plord:'pricelists',new:'reports',insp:'reports',branch:'clients',inspf:'reports',inspv:'reports',test:'tests',tgrade:'tests',empf:'emps',devh:'clients',perfu:'perf',view:'reports',edit:'reports',client:'clients',dev:'devices',sdev:'devices',supplier:'suppliers',cust:'custody',psale:'psales'};
 const tabOf=v=>SUBVIEW[v]||v;
-function allowed(v,p){if(v==='officeplan')return loFeat()&&can('settings');if(v==='archive')return isDev(ME);if(v==='new')return can('reports_write');if(v==='insp'||v==='inspf'||v==='inspv')return can('inspections');if(v==='empf')return (can('emp_files')&&inSc(p))||p===ME?.id;if(v==='test')return isStaff();if(v==='tgrade')return can('tests');if(v==='view')return can('reports_write')||can('reports_all');if(v==='edit')return can('reports_write')||can('reports_all');const t=TABS.find(x=>x[0]===tabOf(v));return !t||t[2]()}
+function allowed(v,p){if(v==='paper')return paperOn();if(v==='officeplan')return loFeat()&&can('settings');if(v==='archive')return isDev(ME);if(v==='new')return can('reports_write');if(v==='insp'||v==='inspf'||v==='inspv')return can('inspections');if(v==='empf')return (can('emp_files')&&inSc(p))||p===ME?.id;if(v==='test')return isStaff();if(v==='tgrade')return can('tests');if(v==='view')return can('reports_write')||can('reports_all');if(v==='edit')return can('reports_write')||can('reports_all');const t=TABS.find(x=>x[0]===tabOf(v));return !t||t[2]()}
 const ICONS={
  office:'<path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1M14 9h1M9 13h1M14 13h1M10 21v-4h4v4"/>',
  mysub:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>',
@@ -1234,10 +1234,11 @@ function render(){try{deptsApply()}catch(e){}try{invNoTick()}catch(e){}if(PM_DEM
     +verTag();try{pmSbAfter()}catch(e){}
   document.body.classList.remove('nonav');setTimeout(()=>{try{const a=document.querySelector('#tabs .tab.on');const t=$('#tabs');if(a&&t&&t.scrollWidth>t.clientWidth+4){const r=a.getBoundingClientRect(),q=t.getBoundingClientRect();if(r.left<q.left||r.right>q.right)t.scrollLeft+=(r.left+r.width/2)-(q.left+q.width/2)}}catch(e){}},30);
   const banner=(PM_DEMO?`<div class="banner info row between no-print" style="gap:10px;flex-wrap:wrap"><span>🧪 <b>دي نسخة تجربة من Beam Care Maintenance</b> — البيانات وهمية ومحفوظة على جهازك بس. جرّب براحتك.${PM_TRIAL_END?` <b>${PM_TRIAL_PLAN?.n?`باكدج ${esc(PM_TRIAL_PLAN.n)} · `:''}فاضل ${Math.max(0,Math.ceil((PM_TRIAL_END-Date.now())/864e5))} يوم على التجربة.</b>`:''}</span><span class="row" style="gap:6px">${PM_DEMO_WA?`<a class="btn sm pri" target="_blank" rel="noopener" href="https://wa.me/${PM_DEMO_WA}?text=${encodeURIComponent('أهلاً، جربت نسخة التجربة من Beam Care Maintenance وعايز أعرف تفاصيل الاشتراك')}">💬 عايز أشترك</a>`:''}<button class="btn sm" data-act="demoReset">ابدأ التجربة من جديد</button></span></div>`:'')+(S.demo&&isAdmin()&&!PM_DEMO?`<div class="banner row between no-print"><span>دي بيانات تجريبية. فيه مهندس (karim)، ومحاسب (amr)، ومدير المستهلكات (nader)، ومندوب توصيل (sayed)، وعيادة (skinline) — كلهم بكلمة سر 123456 علشان تجرب شاشاتهم.</span><button class="btn sm" data-act="clearDemo">امسح البيانات التجريبية وابدأ</button></div>`:PM_DEMO&&isAdmin()?`<div class="banner row between no-print"><span>تقدر تدخل بحسابات تانية علشان تشوف كل شاشة: مهندس (karim)، محاسب (amr)، مستهلكات (nader)، مندوب (sayed)، عيادة (skinline) — كلهم بكلمة سر 123456، والمدير admin بكلمة سر 123456.</span></div>`:'');
-  const V={officeplan:viewOfficePlan,office:viewOffice,import:viewImport,me:viewMe,webreqcfg:viewWebReqCfg,webreq:viewWebReq,mysub:viewMySub,devices:viewDevices,dev:()=>viewDev(PARAM),sdev:()=>viewSdev(PARAM),suppliers:viewSuppliers,supplier:()=>viewSupplier(PARAM),home:viewHome,requests:viewRequests,new:()=>viewForm(null),edit:()=>viewForm(PARAM),reports:viewReports,view:()=>viewReport(PARAM),clients:viewClients,client:()=>viewClient(PARAM),contracts:viewContracts,stock:viewStock,psales:viewPartSales,psale:()=>viewPartSale(PARAM),ar:viewAR,accounts:viewAccounts,capital:viewCapital,custody:viewCustody,cust:()=>viewCustodyOf(PARAM),hr:viewHR2,devh:()=>viewDevHistory(PARAM),orders:viewOrders,perf:viewPerf,perfu:()=>viewPerfUser(PARAM),tests:viewTests,test:()=>viewTakeTest(PARAM),tgrade:()=>viewGrade(PARAM),emps:viewEmps,payroll:viewPayroll,offers:viewOffers,pricelists:viewPricelists,plord:()=>viewPlOrder(PARAM),quotes:viewQuotes,quote:()=>viewQuote(PARAM),meetings:viewMeetings,policy:()=>viewPolicy(),branch:()=>viewBranch(PARAM),insp:()=>viewInsp(),inspf:()=>viewInspForm(PARAM),inspv:()=>viewInspView(PARAM),treasury:()=>viewTreasury(),freon:()=>frStrip(can('stock')?`<div class="row between"><h2>المخزن</h2>${stockTabs()}</div>`+viewFreon():viewFreon()),weekly:()=>viewWeekly(),analytics:()=>viewAnalytics(),ledger:()=>viewLedger(),audit:()=>viewAudit(),archive:()=>viewArchive(),empf:()=>viewEmpFile(PARAM),users:viewUsers,settings:()=>(can('nav_order')?navOrderPanel():'')+(can('settings')?viewSettings():'')};
+  const V={paper:viewPaper,officeplan:viewOfficePlan,office:viewOffice,import:viewImport,me:viewMe,webreqcfg:viewWebReqCfg,webreq:viewWebReq,mysub:viewMySub,devices:viewDevices,dev:()=>viewDev(PARAM),sdev:()=>viewSdev(PARAM),suppliers:viewSuppliers,supplier:()=>viewSupplier(PARAM),home:viewHome,requests:viewRequests,new:()=>viewForm(null),edit:()=>viewForm(PARAM),reports:viewReports,view:()=>viewReport(PARAM),clients:viewClients,client:()=>viewClient(PARAM),contracts:viewContracts,stock:viewStock,psales:viewPartSales,psale:()=>viewPartSale(PARAM),ar:viewAR,accounts:viewAccounts,capital:viewCapital,custody:viewCustody,cust:()=>viewCustodyOf(PARAM),hr:viewHR2,devh:()=>viewDevHistory(PARAM),orders:viewOrders,perf:viewPerf,perfu:()=>viewPerfUser(PARAM),tests:viewTests,test:()=>viewTakeTest(PARAM),tgrade:()=>viewGrade(PARAM),emps:viewEmps,payroll:viewPayroll,offers:viewOffers,pricelists:viewPricelists,plord:()=>viewPlOrder(PARAM),quotes:viewQuotes,quote:()=>viewQuote(PARAM),meetings:viewMeetings,policy:()=>viewPolicy(),branch:()=>viewBranch(PARAM),insp:()=>viewInsp(),inspf:()=>viewInspForm(PARAM),inspv:()=>viewInspView(PARAM),treasury:()=>viewTreasury(),freon:()=>frStrip(can('stock')?`<div class="row between"><h2>المخزن</h2>${stockTabs()}</div>`+viewFreon():viewFreon()),weekly:()=>viewWeekly(),analytics:()=>viewAnalytics(),ledger:()=>viewLedger(),audit:()=>viewAudit(),archive:()=>viewArchive(),empf:()=>viewEmpFile(PARAM),users:viewUsers,settings:()=>(can('nav_order')?navOrderPanel():'')+(can('settings')?viewSettings():'')};
   m.innerHTML=topBar3d()+subBanner()+banner+hubBar(VIEW)+(V[VIEW]||viewHome)();
   if($('#ntM'))$('#ntM').innerHTML=notesPanel();
   if(VIEW==='new'||VIEW==='edit')initForm();
+  if(VIEW==='paper')paperBind();
   if(VIEW==='webreq'||VIEW==='webreqcfg')wrBind();
   if(VIEW==='settings'&&can('settings'))bindSettings();
   if(VIEW==='settings')bindNavOrder();
@@ -1530,7 +1531,7 @@ function viewHomeAdmin(sub){
 }
 function reportsTable(list){
   if(!list.length)return '<div class="empty">لسه مفيش تقارير.</div>';
-  return `<div class="tbl-wrap"><table class="t"><thead><tr><th>رقم</th><th>التاريخ</th><th>العيادة</th><th>الجهاز</th><th>النوع</th>${can('reports_all')?'<th>المهندس</th>':''}<th>الإجمالي</th><th>الحالة</th></tr></thead><tbody>${list.map(r=>{const c=client(r.clientId);const b=balOf('report',r);return `<tr class="click" data-view="${r.id}"><td class="num">${pad(r.no)}</td><td>${fd(r.date)}</td><td>${esc(cName(c)||'—')}<div class="muted" style="font-size:.8rem">${esc(cSub(c))}</div></td><td>${esc(r.device?.name||'')} ${esc(r.device?.model||'')}</td><td>${esc(visitLabel(r.visitType)||'')}</td>${can('reports_all')?`<td>${esc(r.engineer||'')}</td>`:''}<td class="num">${money(totOf('report',r))}</td><td>${b>0.009?`<span class="pill p-warn">آجل ${money(b)}</span>`:'<span class="pill p-ok">مدفوع</span>'}</td></tr>`}).join('')}</tbody></table></div>`;
+  return `<div class="tbl-wrap"><table class="t"><thead><tr><th>رقم</th><th>التاريخ</th><th>العيادة</th><th>الجهاز</th><th>النوع</th>${can('reports_all')?'<th>المهندس</th>':''}<th>الإجمالي</th><th>الحالة</th></tr></thead><tbody>${list.map(r=>{const c=client(r.clientId);const b=balOf('report',r);return `<tr class="click" data-view="${r.id}"><td class="num">${pad(r.no)}${r.paper?' <span class="pill p-mut" style="font-size:.7rem">ورقي</span>':''}</td><td>${fd(r.date)}</td><td>${esc(cName(c)||'—')}<div class="muted" style="font-size:.8rem">${esc(cSub(c))}</div></td><td>${esc(r.device?.name||'')} ${esc(r.device?.model||'')}</td><td>${esc(visitLabel(r.visitType)||'')}</td>${can('reports_all')?`<td>${esc(r.engineer||'')}</td>`:''}<td class="num">${money(totOf('report',r))}</td><td>${b>0.009?`<span class="pill p-warn">آجل ${money(b)}</span>`:'<span class="pill p-ok">مدفوع</span>'}</td></tr>`}).join('')}</tbody></table></div>`;
 }
 
 /* =====================================================================
@@ -1934,7 +1935,7 @@ function viewReports(){
   if(!(can('reports_all')||(can('reports_write')&&seeRes())))return can('inspections')?viewInsp():'<div class="empty">مش من صلاحيتك</div>';
   const q=RQ.trim().toLowerCase();
   const list=S.reports.filter(mine).sort((a,b)=>b.date.localeCompare(a.date)||b.no-a.no).filter(r=>{const c=client(r.clientId);const hay=[pad(r.no),c?.name,c?.clinic,r.device?.serial,r.device?.name].join(' ').toLowerCase();return(!q||hay.includes(q))&&(!RT||r.visitType===RT)});
-  return `${repSwitch('rep')}<div class="row between"><h2>${can('reports_all')?'التقارير':'تقاريري'} <span class="muted" style="font-size:1rem">(${S.reports.filter(mine).length})</span></h2>${can('reports_write')?'<button class="btn pri" data-go="new">+ تقرير جديد</button>':''}</div>
+  return `${repSwitch('rep')}<div class="row between"><h2>${can('reports_all')?'التقارير':'تقاريري'} <span class="muted" style="font-size:1rem">(${S.reports.filter(mine).length})</span></h2><div class="row">${paperOn()?'<button class="btn" data-go="paper">📷 تقرير ورقي قديم</button>':''}${can('reports_write')?'<button class="btn pri" data-go="new">+ تقرير جديد</button>':''}</div></div>
   <div class="row"><input id="rq" placeholder="بحث برقم التقرير أو العميل أو السيريال" value="${esc(RQ)}" style="max-width:340px"><select id="rt" style="max-width:220px"><option value="">كل أنواع الزيارات</option>${Object.entries(VISIT).map(([k,v])=>`<option value="${k}" ${k===RT?'selected':''}>${v}</option>`).join('')}</select></div>
   <div class="panel">${reportsTable(list)}</div>`;
 }
@@ -3526,7 +3527,7 @@ document.addEventListener('click',e=>{
     case 'img':saveImage(id);break;
     case 'share':shareImage(id);break;
     case 'print':window.print();break;
-    case 'delReport':confirmBox('حذف التقرير؟ قطع الغيار اللي فيه هترجع للمخزن.',()=>{const r=S.reports.find(x=>x.id===id);r.parts.forEach(p=>{const q=part(p.partId);if(q)q.qty=n(q.qty)+p.qty});S.reports=S.reports.filter(x=>x.id!==id);S.payments=S.payments.filter(p=>!(p.refType==='report'&&p.refId===id));save();go('reports')});break;
+    case 'delReport':confirmBox(S.reports.find(x=>x.id===id)?.paper?'حذف التقرير الورقي ده؟':'حذف التقرير؟ قطع الغيار اللي فيه هترجع للمخزن.',()=>{const r=S.reports.find(x=>x.id===id);if(!r.paper)r.parts.forEach(p=>{const q=part(p.partId);if(q)q.qty=n(q.qty)+p.qty});S.reports=S.reports.filter(x=>x.id!==id);S.payments=S.payments.filter(p=>!(p.refType==='report'&&p.refId===id));save();go('reports')});break;
     case 'clearDemo':{if(ONLINE)break;const admins=S.users.filter(u=>u.role==='admin');S=emptyState();S.users=admins;save();toast('ابدأ ببيانات حقيقية');go('home');break}
     case 'export':{const b=new Blob([JSON.stringify(S)],{type:'application/json'});download(b,`pioneer-backup-${today()}.json`);break}
     case 'import':$('#importFile').click();break;
@@ -5545,7 +5546,7 @@ function trLedger(){
   const C=trCfg();const st=C.start||'2000-01-01';const L=[];const add=(date,amount,method,label,src,safe)=>{if(!date||date<st||!n(amount)||method===OFFSET_M)return;L.push({date,amount:n(amount),safe:safe||safeFor(method),label,src,method:method||''})};
   C.safes.forEach(s=>{if(n(s.opening))L.push({date:st==='2000-01-01'?'':st,amount:n(s.opening),safe:s.id,label:'رصيد أول المدة',src:'open'})});
   if(C.auto){
-    S.reports.forEach(r=>!isHeldColl('rep',r)&&add(r.date,r.paid,r.method,`تحصيل وقت الزيارة — تقرير #${pad(r.no)} — ${cName(client(r.clientId))||''}`,'in'));
+    S.reports.forEach(r=>!r.paper&&!isHeldColl('rep',r)&&add(r.date,r.paid,r.method,`تحصيل وقت الزيارة — تقرير #${pad(r.no)} — ${cName(client(r.clientId))||''}`,'in'));
     S.contracts.forEach(k=>add(k.start,k.paid,k.method,`مقدم عقد صيانة — ${cName(client(k.clientId))||''}`,'in'));
     (S.sales||[]).forEach(x=>add(x.date,x.down,x.method,`مقدم بيع جهاز — ${devName(x.device)}`,'in'));
     (S.partSales||[]).forEach(x=>!isHeldColl('ps',x)&&add(x.date,x.paid,x.method,`${psTitle(x)} #${pad(x.no)} — ${x.buyer||''}`,'in'));
@@ -6052,7 +6053,7 @@ const HO_START=()=>S.settings.hoStart||'2026-10-21';
 const heldMethod=m=>(S.settings.heldMethods||['نقدي']).includes(m||'');
 const HOS=()=>S.handovers||[];
 function holderOk(uidv){const u=S.users.find(x=>x.id===uidv);return !!u&&STAFF_ROLES.includes(u.role)&&!permsOf(u).treasury}
-function isHeldColl(kind,x){const by=x.by;if(!by||(x.date||'')<HO_START()||!heldMethod(x.method)||!holderOk(by))return false;if(kind==='rep')return n(x.paid)>0&&x.payReceived!==false;return true}
+function isHeldColl(kind,x){if(x&&x.paper)return false;const by=x.by;if(!by||(x.date||'')<HO_START()||!heldMethod(x.method)||!holderOk(by))return false;if(kind==='rep')return n(x.paid)>0&&x.payReceived!==false;return true}
 function collItems(uidv){
   const L=[];
   S.reports.forEach(r=>{if(r.by===uidv&&n(r.paid)>0&&isHeldColl('rep',r))L.push({k:'rep',id:r.id,date:r.date,amount:n(r.paid),label:`تحصيل وقت الزيارة — تقرير #${pad(r.no)} — ${cName(client(r.clientId))||''}`})});
@@ -6762,9 +6763,9 @@ function vatSplit(g){const r=n(S.settings.vatRate)/100;if(!r)return{net:g,vat:0}
 function journal(){
   const J=[];const E=(date,desc,lines,ref)=>{lines=lines.filter(l=>Math.abs(n(l[1]))>0.004||Math.abs(n(l[2]))>0.004);if(lines.length&&date)J.push({date,desc,lines,ref})};
   const pb=l=>l.unitId?n(l.cost):n(l.cost)||n(part(l.partId)?.buy);
-  S.reports.forEach(r=>{const tot=n(r.total),pp=(r.parts||[]).reduce((a,l)=>a+n(l.qty)*n(l.price),0);const fee=Math.max(0,tot-pp);const a=vatSplit(fee),b=vatSplit(Math.min(pp,tot));
+  S.reports.forEach(r=>{if(r.paper&&n(r.paid)>=n(r.total))return;const tot=n(r.total),pp=(r.parts||[]).reduce((a,l)=>a+n(l.qty)*n(l.price),0);const fee=Math.max(0,tot-pp);const a=vatSplit(fee),b=vatSplit(Math.min(pp,tot));
     E(r.date,`تقرير صيانة #${pad(r.no)} — ${cName(client(r.clientId))||''}`,[[1200,tot,0],[4100,0,a.net],[4200,0,b.net],[2200,0,n(a.vat+b.vat)]],'r');
-    const cg=(r.parts||[]).reduce((s,l)=>s+n(l.qty)*pb(l),0);if(cg)E(r.date,`تكلفة قطع تقرير #${pad(r.no)}`,[[5100,cg,0],[1300,0,cg]]);
+    const cg=r.paper?0:(r.parts||[]).reduce((s,l)=>s+n(l.qty)*pb(l),0);if(cg)E(r.date,`تكلفة قطع تقرير #${pad(r.no)}`,[[5100,cg,0],[1300,0,cg]]);
     if(n(r.paid))E(r.date,`تحصيل وقت الزيارة #${pad(r.no)}`,[[1100,n(r.paid),0],[1200,0,n(r.paid)]])});
   S.contracts.forEach(k=>{const a=vatSplit(n(k.value));E(k.start,`عقد صيانة — ${cName(client(k.clientId))||''}`,[[1200,n(k.value),0],[4300,0,a.net],[2200,0,a.vat]]);if(n(k.paid))E(k.start,'مقدم عقد صيانة',[[1100,n(k.paid),0],[1200,0,n(k.paid)]])});
   (S.partSales||[]).forEach(x=>{const t=n(x.total),dl=Math.min(t,n(x.delivery)),a=vatSplit(t-dl),ad=vatSplit(dl);E(x.date,`${psTitle(x)} #${pad(x.no)} — ${x.buyer||''}`,[[1200,t,0],[4200,0,a.net],[4500,0,ad.net],[2200,0,n(a.vat+ad.vat)]]);const cg=(x.lines||[]).reduce((s,l)=>s+n(l.qty)*pb(l),0);if(cg)E(x.date,`تكلفة ${psTitle(x)} #${pad(x.no)}`,[[5100,cg,0],[1300,0,cg]]);if(n(x.paid))E(x.date,`تحصيل فاتورة #${pad(x.no)}`,[[1100,n(x.paid),0],[1200,0,n(x.paid)]])});
@@ -7233,7 +7234,7 @@ let XR_PRE='';
 
 
 /* ---------- فحص التحديثات ---------- */
-const APP_VER='3.9.2';
+const APP_VER='3.10.0';
 async function checkUpdate(){try{if(location.protocol==='file:')return;const t=await (await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APP_VER='([^']+)'/);if(m&&m[1]!==APP_VER)showUpd(m[1])}catch(e){}}
 function showUpd(v){if(document.getElementById('updBar'))return;const b=document.createElement('div');b.id='updBar';b.style.cssText='position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:80;background:#1d2b45;color:#fff;padding:10px 16px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.25);display:flex;gap:12px;align-items:center;font-weight:600;max-width:92vw';b.innerHTML='<span>🔄 فيه نسخة جديدة من السيستم</span><button type="button" style="background:#2b8fb8;color:#fff;border:0;border-radius:10px;padding:6px 14px;font:inherit;cursor:pointer">حدّث دلوقتي</button>';b.querySelector('button').onclick=()=>{location.replace(location.pathname+'?v='+encodeURIComponent(v)+location.hash)};document.body.appendChild(b)}
 setTimeout(checkUpdate,8000);setInterval(checkUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
@@ -8980,6 +8981,107 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-plp]
 });
 
 /* =====================================================================
+   التقارير الورقية القديمة: صوّر الورقة والسيستم يقراها ويملا التقرير
+   (ميزة في الباكدج paper — بتتفتح من لوحة Beam Care)
+   ===================================================================== */
+const paperOn=()=>ACTV()!=='cons'&&can('reports_write')&&subMod('paper');
+let PAPER=null,PAPER_BUSY=false,BC_READ_URL=null;
+async function bcReadUrl(){if(BC_READ_URL!==null)return BC_READ_URL;try{const r=await fetch(BC_API+'pub/push?key='+BC_KEY);const j=await r.json();BC_READ_URL=(j.fields?.read?.stringValue||'').replace(/\/+$/,'')}catch(e){BC_READ_URL=''}return BC_READ_URL}
+const P_STOP=['د','دكتور','دكتوره','عياده','عيادات','مركز','مجمع','clinic','clinics','dr','the','center','centre'];
+const pNorm=s=>String(s||'').toLowerCase().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[\u064B-\u0652\u0640]/g,'').split(/[^\p{L}\p{N}]+/u).filter(w=>w&&!P_STOP.includes(w)).map(w=>w.replace(/^ال(?=..)/,'')).join('');
+function paperMatchClient(d){const L=CL();const ph=String(d.phone||'').replace(/\D/g,'').slice(-9);
+  if(ph.length>=8){const c=L.find(c=>String(c.phone||'').replace(/\D/g,'').endsWith(ph));if(c)return c}
+  const keys=[d.clinic,d.doctor].map(pNorm).filter(k=>k.length>=2);let best=null,bs=0;
+  L.forEach(c=>[c.clinic,c.name].map(pNorm).filter(Boolean).forEach(cn=>keys.forEach(k=>{const s=cn===k?3:(cn.length>=3&&k.length>=3&&(cn.includes(k)||k.includes(cn)))?2:0;if(s>bs){bs=s;best=c}})));return best}
+function paperMatchPart(nm){const k=pNorm(nm);if(k.length<3)return null;let best=null,bs=0;S.parts.forEach(p=>{const pn=pNorm(p.name);if(!pn)return;const s=pn===k?3:(pn.length>=3&&(pn.includes(k)||k.includes(pn)))?2:0;if(s>bs){bs=s;best=p}});return best}
+async function paperRead(img){const u=await bcReadUrl();if(!u)throw new Error('off');const t=(typeof bcTid==='function'&&bcTid())||'';
+  const r=await fetch(u+'/report',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({t:'m-'+t,img:img.split(',')[1]})});
+  const j=await r.json().catch(()=>({}));if(!r.ok||j.error||!j.data)throw new Error(j.error||'ai');return j.data}
+const paperCur=()=>PAPER?.items.find(x=>x.st!=='done'&&x.st!=='skip')||null;
+async function paperAdd(files){PAPER=PAPER||{items:[]};for(const fl of files){if(PAPER.items.length>=30){toast('أقصى حاجة 30 ورقة في المرة');break}
+    try{const big=await compress(fl,1600,.82),keep=await compress(fl,1000,.6);PAPER.items.push({big,keep,st:'wait',d:null})}catch(e){toast('معرفتش أفتح صورة من الصور')}}
+  render();paperRun()}
+async function paperRun(){if(PAPER_BUSY)return;PAPER_BUSY=true;
+  try{for(const it of PAPER?.items||[]){if(it.st!=='wait')continue;it.st='reading';paperRefresh();try{it.d=await paperRead(it.big);it.st='ready'}catch(e){it.st='err';it.err=String(e?.message||e)}paperRefresh()}}
+  finally{PAPER_BUSY=false}}
+function paperRefresh(){if(VIEW!=='paper')return;const s=$('#paperStrip');if(s)s.innerHTML=paperStripHTML();if(!$('#pf'))render()}
+function paperStripHTML(){const L=PAPER?.items||[],cur=paperCur();const ic={wait:'⏳',reading:'🔍',ready:'✏️',err:'⚠️',done:'✅',skip:'⏭'};
+  return `<div class="row" style="gap:8px;flex-wrap:wrap">${L.map(x=>`<div style="position:relative;width:54px;height:70px;border-radius:8px;overflow:hidden;border:2px solid ${x===cur?'var(--accent)':'var(--line)'}"><img src="${x.keep}" alt="" style="width:100%;height:100%;object-fit:cover"><span style="position:absolute;bottom:0;left:0;right:0;background:#000a;color:#fff;font-size:11px;text-align:center">${ic[x.st]||''}</span></div>`).join('')}</div><div class="muted small" style="margin-top:6px">اتحفظ ${L.filter(x=>x.st==='done').length} من ${L.length}${L.some(x=>x.st==='reading')?' — بيقرا الورق…':''}</div>`}
+function paperPartRow(p={}){const m=p.name?paperMatchPart(p.name):null;
+  return `<div class="pp-row row" style="gap:6px;flex-wrap:wrap;align-items:flex-end;border-bottom:1px solid var(--line);padding-bottom:8px"><label class="f" style="flex:2;min-width:150px">القطعة<input class="pp-n" value="${esc(p.name||'')}"></label><label class="f" style="flex:2;min-width:150px">نفس صنف المخزن<select class="pp-p"><option value="">— من غير ربط —</option>${S.parts.filter(x=>catOf(x)==='spare'||x.freonKg).map(x=>`<option value="${x.id}" ${m&&m.id===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label><label class="f" style="width:76px">الكمية<input class="pp-q" type="number" min="1" value="${Math.max(1,parseInt(p.qty)||1)}"></label><label class="f" style="width:104px">السعر<input class="pp-pr" type="number" min="0" step="any" value="${n(p.price)||''}"></label><button type="button" class="btn sm pp-del" title="شيل">✕</button></div>`}
+function viewPaper(){
+  if(!paperOn())return '<div class="empty">الميزة دي مش مفعّلة عندك</div>';
+  const head=`<div class="row between"><h2>📷 تقارير ورقية قديمة</h2><button class="btn" data-go="reports">رجوع للتقارير</button></div>`;
+  const up=`<label class="btn pri" style="cursor:pointer">📷 صوّر أو ارفع صور التقارير<input type="file" accept="image/*" multiple hidden id="paperIn"></label>`;
+  if(!PAPER||!PAPER.items.length)return head+`<div class="panel" style="text-align:center;padding:28px 16px"><div style="font-size:2.6rem">📄</div><h3>حوّل الورق القديم لتقارير على السيستم</h3><p class="muted">صوّر كل ورقة لوحدها، واضحة ومن غير ظل. تقدر ترفع كذا صورة مرة واحدة (لحد 30) — السيستم يقرا كل ورقة ويملالك التقرير، وإنت تراجعه وتحفظه.</p>${up}<p class="muted small" style="margin-top:14px">التقارير دي بتتسجل تاريخ بس: مش بتخصم قطع من المخزن ولا بتدخل الخزينة. ولو تقرير لسه فلوسه ما اتدفعتش علّم عليه وهيتحسب على العميل.</p></div>`;
+  const it=paperCur(),strip=`<div class="panel" id="paperStrip">${paperStripHTML()}</div>`;
+  if(!it){const dn=PAPER.items.filter(x=>x.st==='done').length,sk=PAPER.items.filter(x=>x.st==='skip').length;
+    return head+strip+`<div class="panel" style="text-align:center;padding:24px"><div style="font-size:2.4rem">✅</div><h3>خلصت الورق</h3><p class="muted">اتحفظ ${dn} تقرير${sk?` — واتخطّى ${sk}`:''}</p><div class="row" style="justify-content:center">${up}<button class="btn" data-act="paperClear">إنهاء</button></div></div>`}
+  if(it.st==='wait'||it.st==='reading')return head+strip+`<div class="panel" style="text-align:center;padding:30px"><img src="${it.keep}" alt="" style="max-height:220px;border-radius:10px;opacity:.7"><p style="font-size:1.1rem">🔍 بيقرا الورقة… ثواني</p></div>`;
+  if(it.st==='err')return head+strip+`<div class="panel" style="text-align:center;padding:24px"><img src="${it.keep}" alt="" style="max-height:240px;border-radius:10px"><p>${it.err==='off'?'قراءة الورق مش متاحة دلوقتي — كلّم Beam Care':it.err==='busy'?'الخدمة عليها ضغط دلوقتي — استنى دقيقة وحاول تاني':'معرفتش أقرا الورقة دي — جرّب صورة أوضح، أو املاها إنت'}</p><div class="row" style="justify-content:center"><button class="btn pri" data-act="paperRetry">حاول تاني</button><button class="btn" data-act="paperManual">املاها إنت</button><button class="btn" data-act="paperSkip">تخطّي</button></div></div>`;
+  return head+strip+paperFormHTML(it)}
+function paperFormHTML(it){const d=it.d||{},dv=d.device||{};const mc=paperMatchClient(d);
+  const opt=CL().slice().sort((a,b)=>cName(a).localeCompare(cName(b),'ar')).map(c=>`<option value="${c.id}" ${mc&&mc.id===c.id?'selected':''}>${esc(cName(c))}${c.clinic&&c.name&&c.name!==c.clinic?' — '+esc(c.name):''}</option>`).join('');
+  const readName=[d.clinic,d.doctor].filter(Boolean).join(' — ');
+  const vt=d.visit_type==='contract'||(mc&&mc.type==='contract'&&d.visit_type!=='emergency')?'contract':'emergency';
+  const parts=(Array.isArray(d.parts)?d.parts:[]).filter(p=>p&&p.name);const left=PAPER.items.filter(x=>x.st!=='done'&&x.st!=='skip').length;
+  const dt=/^\d{4}-\d{2}-\d{2}$/.test(d.date||'')?d.date:'';
+  return `<div class="grid g2" style="align-items:start"><div class="panel"><h3>الورقة</h3><img src="${it.keep}" alt="الورقة" data-act="paperZoom" style="width:100%;border-radius:10px;border:1px solid var(--line);cursor:zoom-in"><div class="muted small">دوس على الصورة تكبّرها</div></div>
+  <form id="pf" class="panel" autocomplete="off"><h3>راجع البيانات وصلّح أي حاجة غلط</h3>
+   ${mc||!it.d?'':`<div class="banner info">العيادة اللي في الورقة ${readName?`«${esc(readName)}»`:''} مش لاقيها على السيستم — اختارها من القايمة، أو اختار «عيادة جديدة».</div>`}
+   <label class="f">العيادة<select id="pp_client"><option value="">— اختار —</option>${opt}<option value="__new" ${!mc&&readName?'selected':''}>+ عيادة جديدة${readName?': '+esc(readName):''}</option></select></label>
+   <div id="pp_newbox" class="grid g3" ${!mc&&readName?'':'hidden'}><label class="f">اسم العيادة<input id="pp_nclinic" value="${esc(d.clinic||'')}"></label><label class="f">اسم الدكتور<input id="pp_nname" value="${esc(d.doctor||'')}"></label><label class="f">التليفون<input id="pp_nphone" dir="ltr" value="${esc(d.phone||'')}"></label></div>
+   <div class="grid g3"><label class="f">تاريخ الزيارة<input type="date" id="pp_date" max="${today()}" value="${dt&&dt<=today()?dt:''}"></label><label class="f">رقم الورقة<input id="pp_no" value="${esc(d.paper_no||'')}"></label><label class="f">الفرع<input id="pp_branch" value="${esc(d.branch||'')}"></label></div>
+   <div class="sec-title">الجهاز</div>
+   <div class="grid g2"><label class="f">الماركة<input id="pp_dbrand" value="${esc(dv.brand||'')}"></label><label class="f">الجهاز<input id="pp_dname" value="${esc(dv.name||'')}"></label><label class="f">الموديل<input id="pp_dmodel" value="${esc(dv.model||'')}"></label><label class="f">السيريال<input id="pp_dserial" dir="ltr" value="${esc(dv.serial||'')}"></label></div>
+   <div class="grid g3"><label class="f">عدد النبضات<input id="pp_pp" dir="ltr" value="${esc(d.pulses||'')}"></label><label class="f">H.V<input id="pp_hv" dir="ltr" value="${esc(d.hv||'')}"></label><label class="f">TX<input id="pp_tx" dir="ltr" value="${esc(d.tx||'')}"></label></div>
+   <div class="sec-title">الزيارة</div>
+   <div class="grid g2"><label class="f">نوع الزيارة<select id="pp_vt">${Object.entries(VISIT).map(([k,v])=>`<option value="${k}" ${k===vt?'selected':''}>${v}</option>`).join('')}</select></label><label class="f">نوع الشغل<input id="pp_work" value="${esc(d.work||'')}"></label></div>
+   <label class="f">العطل / الشكوى<textarea id="pp_comp" rows="2">${esc(d.complaint||'')}</textarea></label>
+   <label class="f">اللي اتعمل<textarea id="pp_done" rows="3">${esc(d.done||'')}</textarea></label>
+   <div class="sec-title">قطع الغيار</div><div id="pp_parts" class="grid">${parts.map(paperPartRow).join('')}</div><button type="button" class="btn sm" id="pp_addpart">+ قطعة</button>
+   <div class="grid g3" style="margin-top:8px"><label class="f">الزيارة (جنيه)<input type="number" min="0" step="any" id="pp_fee" value="${n(d.visit_fee)||''}"></label><label class="f">خصم<input type="number" min="0" step="any" id="pp_disc" value="${n(d.discount)||''}"></label><div class="f" style="display:flex;flex-direction:column;gap:2px;align-items:flex-start"><span>الإجمالي</span><b id="pp_tot" class="num" style="font-size:1.2rem"></b>${n(d.total)?`<span class="muted small">المكتوب في الورقة: ${money(n(d.total))}</span>`:''}</div></div>
+   <div class="grid g2"><label class="f">المهندس<input id="pp_eng" value="${esc(d.engineer||'')}"></label><label class="f">استلم من العيادة<input id="pp_recv" value="${esc(d.receiver||'')}"></label></div>
+   <label class="f">ملاحظات<input id="pp_notes" value="${esc(d.notes||'')}"></label>
+   <label class="row" style="gap:8px;margin:10px 0"><input type="checkbox" id="pp_unpaid" style="width:auto"> <b>لسه ما اتدفعش</b> <span class="muted small">(يتحسب على العميل مديونية)</span></label>
+   <div class="row"><button class="btn pri" id="pp_save">💾 حفظ${left>1?' وكمّل اللي بعدها':''}</button><button type="button" class="btn" data-act="paperSkip">تخطّي الورقة دي</button></div>
+   <p class="muted small">هيتسجل «تقرير ورقي قديم»: مش بيخصم من المخزن ولا بيدخل الخزينة، وصورة الورقة بتتحفظ معاه.</p>
+  </form></div>`}
+function paperBind(){
+  const pin=$('#paperIn');if(pin)pin.onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)paperAdd(fs)};
+  const f=$('#pf');if(!f)return;
+  const tot=()=>{const pt=$$('#pp_parts .pp-row').reduce((a,r)=>a+(parseInt(r.querySelector('.pp-q').value)||0)*n(r.querySelector('.pp-pr').value),0);$('#pp_tot').textContent=money(n(n($('#pp_fee').value)+pt-n($('#pp_disc').value)))};
+  $('#pp_client').onchange=e=>{$('#pp_newbox').hidden=e.target.value!=='__new'};
+  $('#pp_addpart').onclick=()=>{$('#pp_parts').insertAdjacentHTML('beforeend',paperPartRow());tot()};
+  $('#pp_parts').addEventListener('click',e=>{if(e.target.classList.contains('pp-del')){e.target.closest('.pp-row').remove();tot()}});
+  $('#pp_parts').addEventListener('change',e=>{if(e.target.classList.contains('pp-p')){const row=e.target.closest('.pp-row'),p=part(e.target.value);if(p){if(!row.querySelector('.pp-n').value.trim())row.querySelector('.pp-n').value=p.name;if(!n(row.querySelector('.pp-pr').value))row.querySelector('.pp-pr').value=p.sell||''}}tot()});
+  f.addEventListener('input',tot);f.onsubmit=e=>{e.preventDefault();paperSave()};tot()}
+async function paperSave(){const it=paperCur();if(!it)return;const g=id=>($('#'+id)?.value||'').trim();
+  let cid=g('pp_client');if(!cid){toast('اختار العيادة');$('#pp_client').focus();return}
+  const date=g('pp_date');if(!date){toast('اكتب تاريخ الزيارة');$('#pp_date').focus();return}if(date>today()){toast('التاريخ ده لسه ماجاش');return}
+  const parts=$$('#pp_parts .pp-row').map(r=>{const nm=r.querySelector('.pp-n').value.trim(),p=part(r.querySelector('.pp-p').value);if(!nm&&!p)return null;
+    return{partId:p?.id||'',name:nm||p.name,qty:Math.max(1,parseInt(r.querySelector('.pp-q').value)||1),price:n(r.querySelector('.pp-pr').value),mode:'sale',cond:'new',wMonths:0,wPulses:0,photo:''}}).filter(Boolean);
+  if(cid==='__new'){const cl=g('pp_nclinic'),nm=g('pp_nname');if(!cl&&!nm){toast('اكتب اسم العيادة');return}
+    const c={id:uid(),name:nm||cl,clinic:cl,phone:g('pp_nphone'),address:'',type:'visit',notes:'',branches:[],devices:[]};S.clients.push(c);cid=c.id}
+  const btn=$('#pp_save');btn.disabled=true;
+  const fee=n(g('pp_fee')),disc=n(g('pp_disc')),tot=n(fee+parts.reduce((a,p)=>a+p.qty*p.price,0)-disc),unpaid=$('#pp_unpaid').checked;
+  let no=null,pendNo=false;try{no=await Promise.race([takeReportNo(),new Promise((_,j)=>setTimeout(()=>j('timeout'),9000))])}catch(e){no=null;pendNo=true}
+  const device={brand:g('pp_dbrand'),name:g('pp_dname'),model:g('pp_dmodel'),serial:g('pp_dserial')},br=g('pp_branch'),vt=g('pp_vt')||'emergency';
+  const r={id:uid(),no,date,clientId:cid,branch:br,device,tx:g('pp_tx'),pp:g('pp_pp'),hv:g('pp_hv'),faults:[],
+    contractId:vt==='contract'?(contractOn(cid,date,br,device.serial)?.id||''):'',visitType:vt,graceContract:false,work:g('pp_work'),complaint:g('pp_comp'),done:g('pp_done'),parts,oldReceived:false,
+    visitFee:fee,discount:disc,total:tot,method:'نقدي',term:unpaid?'credit':'cash',billTo:null,paid:unpaid?0:tot,due:'',pendingNo:pendNo,by:ME.id,payReceived:!unpaid,payPhoto:'',requestId:'',
+    sentAt:'',engineer:g('pp_eng'),receiver:g('pp_recv'),notes:g('pp_notes'),sigEng:'',sigClient:'',photos:[it.keep],pulled:[],paper:true,paperNo:g('pp_no'),paperAt:new Date().toISOString()};
+  S.reports.push(r);
+  const c=client(cid);if(c&&(device.serial||device.name)){c.devices=c.devices||[];const ex=c.devices.find(d=>device.serial?d.serial===device.serial:(!d.serial&&d.name===device.name));if(!ex)c.devices.push({...device,branch:br});else['brand','name','model'].forEach(k=>{if(device[k]&&!ex[k])ex[k]=device[k]})}
+  writeVerify('r',r);save();it.st='done';it.rid=r.id;toast(pendNo?'اتحفظ برقم مؤقت — هياخد رقمه أول ما النت يرجع':`اتحفظ التقرير #${pad(no)}`);render();window.scrollTo(0,0)}
+Object.assign(X9,{
+  paperSkip:()=>{const it=paperCur();if(it){it.st='skip';render();window.scrollTo(0,0)}},
+  paperRetry:()=>{const it=paperCur();if(it){it.st='wait';it.err='';BC_READ_URL=null;render();paperRun()}},
+  paperManual:()=>{const it=paperCur();if(it){it.st='ready';it.d=null;render()}},
+  paperClear:()=>{PAPER=null;go('reports')},
+  paperZoom:()=>{const it=paperCur();if(it)modal(`<img src="${it.keep}" alt="" style="width:100%;border-radius:8px">`)}
+});
+/* =====================================================================
    قراءة شاشة الجهاز بالصورة + متابعة القراءات + تنبيهات الجهاز
    ===================================================================== */
 const dsOn=()=>subMod('devscan');
@@ -9517,6 +9619,7 @@ Object.assign(X9,{wrBig:()=>wrBig(),wrCopy:async()=>{try{await navigator.clipboa
 
 /* ---------- رقم الإصدار وإيه الجديد ---------- */
 const RELEASES=[
+ ['3.10.0','2026-12-19',['📷 التقارير الورقية القديمة: صوّر الورقة والسيستم يقراها ويملالك التقرير تراجعه وتحفظه (ميزة في الباكدج)']],
  ['3.9.2','2026-12-19',['📦 المخزن حسب نشاط الشركة: قطع الغيار للصيانة بس، والمستهلكات للمستهلكات بس']],
  ['3.9.1','2026-12-19',['📦 «مستهلكات بس»: إخفاء الأجهزة وقطع العملاء والتصليح بره والضمانات وبيانات الزيارات من العملاء']],
  ['3.9.0','2026-12-19',['🔧📦 نشاط الشركة: صيانة ومستهلكات، أو صيانة بس، أو مستهلكات بس — الجزء المقفول بيختفي خالص والبيانات بتفضل محفوظة']],
@@ -9577,7 +9680,7 @@ function vWire(){
   });
 }
 {let q=0;new MutationObserver(()=>{if(!q)q=requestAnimationFrame(()=>{q=0;vWire()})}).observe(document.documentElement,{childList:true,subtree:true})}
-function subMod(k){if((ACT_OFF_MODS[ACTV()]||[]).includes(k))return false;if(ME&&isDev(ME))return true;const x=subX();return !x||!x.mods||x.mods[k]!==false}
+function subMod(k){if((ACT_OFF_MODS[ACTV()]||[]).includes(k))return false;if(ME&&isDev(ME))return true;const x=subX();if(k==='paper')return !x||!!(x.mods&&x.mods.paper===true);return !x||!x.mods||x.mods[k]!==false}
 const modOn=tab=>{if((ACT_OFF_TABS[ACTV()]||[]).includes(tab))return false;const k=SUB_TAB[tab];return !k||subMod(k)};
 TABS.forEach(t=>{const f=t[2];t[2]=()=>modOn(t[0])&&f()});
 const subWL=()=>{const x=subX();return !x||x.whiteLabel!==false};
@@ -9594,9 +9697,9 @@ function subHomeCard(){const s=subState();if(!s.on||!subBoss())return '';const x
   return `<div class="panel grid" style="gap:10px"><div class="row between"><h3 style="margin:0">الاشتراك والباكدج</h3><span class="muted small">ينتهي ${fd(x.until)}${s.left>=0?` · فاضل ${s.left} يوم`:''}</span></div>
    <div class="grid g2">${bar('المستخدمين',[subUsersN(),n(x.maxUsers)])}${bar('العيادات',[(S.clients||[]).length,n(x.maxClients)])}</div></div>`}
 function viewMySub(){const s=subState();if(!s.on)return '<div class="empty">مفيش اشتراك</div>';const x=s.x;const mods=x.mods||{};
-  const P=[['freon','الفريون'],['sales','المبيعات والمستهلكات والعروض'],['devices','بيع وإيجار الأجهزة'],['contracts','عقود الصيانة'],['suppliers','الموردين والمشتريات'],['finance','الحسابات والخزينة'],['hr','الحضور والإجازات'],['payroll','المرتبات والمكافآت'],['staff','إدارة الموظفين'],['weekly','التقارير الدورية'],['analytics','التحليلات']];
+  const P=[['freon','الفريون'],['sales','المبيعات والمستهلكات والعروض'],['devices','بيع وإيجار الأجهزة'],['contracts','عقود الصيانة'],['suppliers','الموردين والمشتريات'],['finance','الحسابات والخزينة'],['hr','الحضور والإجازات'],['payroll','المرتبات والمكافآت'],['staff','إدارة الموظفين'],['weekly','التقارير الدورية'],['analytics','التحليلات'],['paper','قراءة التقارير الورقية بالصور']];
   return `<h2>الاشتراك والباكدج</h2>${subHomeCard()}
-  <div class="panel grid" style="gap:10px"><h3 style="margin:0">أجزاء السيستم في الباكدج</h3><div class="row" style="flex-wrap:wrap;gap:6px">${P.map(([k,l])=>`<span class="pill ${mods[k]===false?'p-mut':'p-ok'}">${mods[k]===false?'✗':'✓'} ${l}</span>`).join('')}</div></div>
+  <div class="panel grid" style="gap:10px"><h3 style="margin:0">أجزاء السيستم في الباكدج</h3><div class="row" style="flex-wrap:wrap;gap:6px">${P.map(([k,l])=>{const off=k==='paper'?mods[k]!==true:mods[k]===false;return `<span class="pill ${off?'p-mut':'p-ok'}">${off?'✗':'✓'} ${l}</span>`}).join('')}</div></div>
   ${x.contact?`<div class="panel grid" style="gap:8px"><h3 style="margin:0">للتجديد أو زيادة الباكدج</h3><div>${subContact(x)}</div></div>`:''}`}
 function subLockScreen(){const s=subState();return `<div class="panel grid" style="max-width:560px;margin:30px auto;text-align:center"><div style="font-size:2.6rem">${s.stop?'⏸️':'🔒'}</div><h2 style="margin:0">${s.stop?'السيستم موقوف مؤقتاً':'اشتراك السيستم منتهي'}</h2><div class="muted">${s.stop?'تم إيقاف حساب الشركة مؤقتاً.':`الاشتراك خلص يوم ${fd(s.x.until)}.`} بياناتك كلها محفوظة ومش هتضيع، وأول ما ${s.stop?'يتفعّل':'الاشتراك يتجدد'} السيستم هيرجع يشتغل على طول.</div><div>${subContact(s.x)}</div><div><button class="btn" data-act="logout">خروج</button></div></div>`}
 function subBlock(msg){toast(msg||'الاشتراك منتهي — السيستم للقراءة بس');

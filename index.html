@@ -7234,7 +7234,7 @@ let XR_PRE='';
 
 
 /* ---------- فحص التحديثات ---------- */
-const APP_VER='3.10.0';
+const APP_VER='3.10.1';
 async function checkUpdate(){try{if(location.protocol==='file:')return;const t=await (await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APP_VER='([^']+)'/);if(m&&m[1]!==APP_VER)showUpd(m[1])}catch(e){}}
 function showUpd(v){if(document.getElementById('updBar'))return;const b=document.createElement('div');b.id='updBar';b.style.cssText='position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:80;background:#1d2b45;color:#fff;padding:10px 16px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.25);display:flex;gap:12px;align-items:center;font-weight:600;max-width:92vw';b.innerHTML='<span>🔄 فيه نسخة جديدة من السيستم</span><button type="button" style="background:#2b8fb8;color:#fff;border:0;border-radius:10px;padding:6px 14px;font:inherit;cursor:pointer">حدّث دلوقتي</button>';b.querySelector('button').onclick=()=>{location.replace(location.pathname+'?v='+encodeURIComponent(v)+location.hash)};document.body.appendChild(b)}
 setTimeout(checkUpdate,8000);setInterval(checkUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
@@ -9012,7 +9012,7 @@ function paperPartRow(p={}){const m=p.name?paperMatchPart(p.name):null;
 function viewPaper(){
   if(!paperOn())return '<div class="empty">الميزة دي مش مفعّلة عندك</div>';
   const head=`<div class="row between"><h2>📷 تقارير ورقية قديمة</h2><button class="btn" data-go="reports">رجوع للتقارير</button></div>`;
-  const up=`<label class="btn pri" style="cursor:pointer">📷 صوّر أو ارفع صور التقارير<input type="file" accept="image/*" multiple hidden id="paperIn"></label>`;
+  const up=`<div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button type="button" class="btn pri" data-act="paperCamera">📷 صوّر دلوقتي</button><label class="btn" style="cursor:pointer">🖼 اختار من الصور<input type="file" accept="image/*" multiple hidden id="paperIn"></label><input type="file" accept="image/*" capture="environment" hidden id="paperCamIn"></div>`;
   if(!PAPER||!PAPER.items.length)return head+`<div class="panel" style="text-align:center;padding:28px 16px"><div style="font-size:2.6rem">📄</div><h3>حوّل الورق القديم لتقارير على السيستم</h3><p class="muted">صوّر كل ورقة لوحدها، واضحة ومن غير ظل. تقدر ترفع كذا صورة مرة واحدة (لحد 30) — السيستم يقرا كل ورقة ويملالك التقرير، وإنت تراجعه وتحفظه.</p>${up}<p class="muted small" style="margin-top:14px">التقارير دي بتتسجل تاريخ بس: مش بتخصم قطع من المخزن ولا بتدخل الخزينة. ولو تقرير لسه فلوسه ما اتدفعتش علّم عليه وهيتحسب على العميل.</p></div>`;
   const it=paperCur(),strip=`<div class="panel" id="paperStrip">${paperStripHTML()}</div>`;
   if(!it){const dn=PAPER.items.filter(x=>x.st==='done').length,sk=PAPER.items.filter(x=>x.st==='skip').length;
@@ -9048,7 +9048,7 @@ function paperFormHTML(it){const d=it.d||{},dv=d.device||{};const mc=paperMatchC
    <p class="muted small">هيتسجل «تقرير ورقي قديم»: مش بيخصم من المخزن ولا بيدخل الخزينة، وصورة الورقة بتتحفظ معاه.</p>
   </form></div>`}
 function paperBind(){
-  const pin=$('#paperIn');if(pin)pin.onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)paperAdd(fs)};
+  ['#paperIn','#paperCamIn'].forEach(sel=>{const pin=$(sel);if(pin)pin.onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)paperAdd(fs)}});
   const f=$('#pf');if(!f)return;
   const tot=()=>{const pt=$$('#pp_parts .pp-row').reduce((a,r)=>a+(parseInt(r.querySelector('.pp-q').value)||0)*n(r.querySelector('.pp-pr').value),0);$('#pp_tot').textContent=money(n(n($('#pp_fee').value)+pt-n($('#pp_disc').value)))};
   $('#pp_client').onchange=e=>{$('#pp_newbox').hidden=e.target.value!=='__new'};
@@ -9074,7 +9074,23 @@ async function paperSave(){const it=paperCur();if(!it)return;const g=id=>($('#'+
   S.reports.push(r);
   const c=client(cid);if(c&&(device.serial||device.name)){c.devices=c.devices||[];const ex=c.devices.find(d=>device.serial?d.serial===device.serial:(!d.serial&&d.name===device.name));if(!ex)c.devices.push({...device,branch:br});else['brand','name','model'].forEach(k=>{if(device[k]&&!ex[k])ex[k]=device[k]})}
   writeVerify('r',r);save();it.st='done';it.rid=r.id;toast(pendNo?'اتحفظ برقم مؤقت — هياخد رقمه أول ما النت يرجع':`اتحفظ التقرير #${pad(no)}`);render();window.scrollTo(0,0)}
+/* كاميرا اللاب: تصوير كذا ورقة ورا بعض جوه السيستم */
+async function paperWebcam(){
+  if(!navigator.mediaDevices?.getUserMedia){$('#paperCamIn')?.click();return}
+  let st;try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false})}
+  catch(e){toast('مش قادر أفتح الكاميرا — اسمح للمتصفح يستخدمها، أو اختار من الصور');return}
+  const shots=[];const ov=document.createElement('div');
+  ov.style.cssText='position:fixed;inset:0;z-index:9999;background:#000e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px';
+  ov.innerHTML=`<video autoplay playsinline muted style="max-width:100%;max-height:68vh;border-radius:12px;background:#000"></video><div id="pcShots" class="row" style="gap:6px;flex-wrap:wrap;justify-content:center;min-height:10px"></div><div class="row" style="gap:10px;flex-wrap:wrap;justify-content:center"><button type="button" class="btn pri" id="pcSnap" style="font-size:1.1rem;padding:12px 26px">📸 التقط</button><button type="button" class="btn" id="pcDone">✅ خلصت (<span id="pcN">0</span>)</button><button type="button" class="btn" id="pcX">إلغاء</button></div><div style="color:#fff;opacity:.8;font-size:.9rem;text-align:center">حط الورقة قدام الكاميرا في نور كويس ومن غير ظل، ودوس «التقط» لكل ورقة</div>`;
+  document.body.appendChild(ov);const v=ov.querySelector('video');v.srcObject=st;
+  const close=()=>{st.getTracks().forEach(t=>t.stop());ov.remove()};
+  ov.querySelector('#pcSnap').onclick=()=>{if(!v.videoWidth)return;const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);
+    c.toBlob(b=>{if(!b)return;shots.push(new File([b],'paper-'+(shots.length+1)+'.jpg',{type:'image/jpeg'}));ov.querySelector('#pcN').textContent=shots.length;
+      ov.querySelector('#pcShots').insertAdjacentHTML('beforeend',`<img src="${c.toDataURL('image/jpeg',.4)}" alt="" style="height:54px;border-radius:6px;border:2px solid #fff">`);v.style.opacity='.3';setTimeout(()=>v.style.opacity='1',120)},'image/jpeg',.92)};
+  ov.querySelector('#pcX').onclick=close;
+  ov.querySelector('#pcDone').onclick=()=>{close();if(shots.length)paperAdd(shots)}}
 Object.assign(X9,{
+  paperCamera:()=>{const mobile=matchMedia('(pointer:coarse)').matches;if(mobile)$('#paperCamIn')?.click();else paperWebcam()},
   paperSkip:()=>{const it=paperCur();if(it){it.st='skip';render();window.scrollTo(0,0)}},
   paperRetry:()=>{const it=paperCur();if(it){it.st='wait';it.err='';BC_READ_URL=null;render();paperRun()}},
   paperManual:()=>{const it=paperCur();if(it){it.st='ready';it.d=null;render()}},
@@ -9619,6 +9635,7 @@ Object.assign(X9,{wrBig:()=>wrBig(),wrCopy:async()=>{try{await navigator.clipboa
 
 /* ---------- رقم الإصدار وإيه الجديد ---------- */
 const RELEASES=[
+ ['3.10.1','2026-12-19',['📷 التقارير الورقية: «صوّر دلوقتي» بالكاميرا (الموبايل أو كاميرا اللاب) أو «اختار من الصور»']],
  ['3.10.0','2026-12-19',['📷 التقارير الورقية القديمة: صوّر الورقة والسيستم يقراها ويملالك التقرير تراجعه وتحفظه (ميزة في الباكدج)']],
  ['3.9.2','2026-12-19',['📦 المخزن حسب نشاط الشركة: قطع الغيار للصيانة بس، والمستهلكات للمستهلكات بس']],
  ['3.9.1','2026-12-19',['📦 «مستهلكات بس»: إخفاء الأجهزة وقطع العملاء والتصليح بره والضمانات وبيانات الزيارات من العملاء']],

@@ -2106,7 +2106,7 @@ function openContractModal(clientId,kid,renew){
    ===================================================================== */
 let SQ='',STAB='items',MV={part:'',client:'',from:'',to:''};
 let SCF='';
-function stockTabs(){const atR=(S.units||[]).filter(u=>u.status==='at_repair').length;return `<div class="seg" style="flex-wrap:wrap"><button data-stab="items" class="${VIEW==='stock'&&STAB==='items'?'on':''}">قطع الغيار</button><button data-stab="cons" class="${VIEW==='stock'&&STAB==='cons'?'on':''}">المستهلكات والمستلزمات</button>${can('freon')||can('freon_view')?`<button data-go="freon" class="${VIEW==='freon'?'on':''}">الفريون</button>`:''}${ACTV()==='cons'?'':`${can('client_parts')?'':'<!--'}<button data-stab="cp" class="${VIEW==='stock'&&STAB==='cp'?'on':''}">قطع العملاء${(()=>{const k=(S.units||[]).filter(u=>['pulled','ready_client'].includes(u.status)).length;return k?` <span class="cnt">${k}</span>`:''})()}</button>${can('client_parts')?'':'-->'}${can('ext_repair')?'':'<!--'}<button data-stab="xr" class="${VIEW==='stock'&&STAB==='xr'?'on':''}">التصليح بره${atR?` <span class="cnt">${atR}</span>`:''}</button>${can('ext_repair')?'':'-->'}`}${can('stock_count')||can('stock_count_approve')?`<button data-stab="count" class="${VIEW==='stock'&&STAB==='count'?'on':''}">📋 الجرد${SCS().filter(c=>c.status==='review').length&&can('stock_count_approve')?` <span class="cnt">${SCS().filter(c=>c.status==='review').length}</span>`:''}</button>`:''}${ACTV()==='cons'?'':`<button data-stab="moves" class="${VIEW==='stock'&&STAB==='moves'?'on':''}">القطع اتركبت فين</button><button data-stab="warr" class="${VIEW==='stock'&&STAB==='warr'?'on':''}">الضمانات</button>`}</div>`}
+function stockTabs(){const atR=(S.units||[]).filter(u=>u.status==='at_repair').length;return `<div class="seg" style="flex-wrap:wrap">${ACTV()==='cons'?'':`<button data-stab="items" class="${VIEW==='stock'&&STAB==='items'?'on':''}">قطع الغيار</button>`}${ACTV()==='maint'?'':`<button data-stab="cons" class="${VIEW==='stock'&&STAB==='cons'?'on':''}">المستهلكات والمستلزمات</button>`}${can('freon')||can('freon_view')?`<button data-go="freon" class="${VIEW==='freon'?'on':''}">الفريون</button>`:''}${ACTV()==='cons'?'':`${can('client_parts')?'':'<!--'}<button data-stab="cp" class="${VIEW==='stock'&&STAB==='cp'?'on':''}">قطع العملاء${(()=>{const k=(S.units||[]).filter(u=>['pulled','ready_client'].includes(u.status)).length;return k?` <span class="cnt">${k}</span>`:''})()}</button>${can('client_parts')?'':'-->'}${can('ext_repair')?'':'<!--'}<button data-stab="xr" class="${VIEW==='stock'&&STAB==='xr'?'on':''}">التصليح بره${atR?` <span class="cnt">${atR}</span>`:''}</button>${can('ext_repair')?'':'-->'}`}${can('stock_count')||can('stock_count_approve')?`<button data-stab="count" class="${VIEW==='stock'&&STAB==='count'?'on':''}">📋 الجرد${SCS().filter(c=>c.status==='review').length&&can('stock_count_approve')?` <span class="cnt">${SCS().filter(c=>c.status==='review').length}</span>`:''}</button>`:''}${ACTV()==='cons'?'':`<button data-stab="moves" class="${VIEW==='stock'&&STAB==='moves'?'on':''}">القطع اتركبت فين</button><button data-stab="warr" class="${VIEW==='stock'&&STAB==='warr'?'on':''}">الضمانات</button>`}</div>`}
 /* الصرف الداخلي: مستهلك تشغيلي (بيتخصم من الأرباح) أو هالك (بيتسجل لوحده) */
 function useOut(id){const p=part(id);if(!p)return;
   modal(`<h3>📤 صرف داخلي: ${esc(p.name)}</h3><div class="muted small">الرصيد: ${n(p.qty)}</div>
@@ -2120,7 +2120,8 @@ function useOut(id){const p=part(id);if(!p)return;
   $('#uo_k').onclick=e=>{const b=e.target.closest('button');if(!b)return;$$('#uo_k button').forEach(x=>x.classList.toggle('on',x===b))}}
 function useSummary(m){m=m||today().slice(0,7);let use=0,waste=0;const by={};S.parts.forEach(p=>(p.useLog||[]).forEach(x=>{if(!String(x.date||'').startsWith(m))return;const v=n(x.q)*n(x.cost);if(x.k==='waste')waste+=v;else{use+=v;by[p.name]=(by[p.name]||0)+v}}));return {use,waste,by}}
 function viewStock(){
-  if(ACTV()==='cons'&&['cp','xr','moves','warr'].includes(STAB))STAB='items';
+  if(ACTV()==='cons'&&['items','cp','xr','moves','warr'].includes(STAB))STAB='cons';
+  if(ACTV()==='maint'&&STAB==='cons')STAB='items';
   const q=SQ.trim().toLowerCase();const costs=can('stock_costs'),edit=can('stock_edit');
   const inS=(S.units||[]).filter(u=>u.status==='in_stock').length,atR=(S.units||[]).filter(u=>u.status==='at_repair').length;
   const tabs=stockTabs();
@@ -7232,7 +7233,7 @@ let XR_PRE='';
 
 
 /* ---------- فحص التحديثات ---------- */
-const APP_VER='3.9.1';
+const APP_VER='3.9.2';
 async function checkUpdate(){try{if(location.protocol==='file:')return;const t=await (await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APP_VER='([^']+)'/);if(m&&m[1]!==APP_VER)showUpd(m[1])}catch(e){}}
 function showUpd(v){if(document.getElementById('updBar'))return;const b=document.createElement('div');b.id='updBar';b.style.cssText='position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:80;background:#1d2b45;color:#fff;padding:10px 16px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.25);display:flex;gap:12px;align-items:center;font-weight:600;max-width:92vw';b.innerHTML='<span>🔄 فيه نسخة جديدة من السيستم</span><button type="button" style="background:#2b8fb8;color:#fff;border:0;border-radius:10px;padding:6px 14px;font:inherit;cursor:pointer">حدّث دلوقتي</button>';b.querySelector('button').onclick=()=>{location.replace(location.pathname+'?v='+encodeURIComponent(v)+location.hash)};document.body.appendChild(b)}
 setTimeout(checkUpdate,8000);setInterval(checkUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
@@ -9516,6 +9517,7 @@ Object.assign(X9,{wrBig:()=>wrBig(),wrCopy:async()=>{try{await navigator.clipboa
 
 /* ---------- رقم الإصدار وإيه الجديد ---------- */
 const RELEASES=[
+ ['3.9.2','2026-12-19',['📦 المخزن حسب نشاط الشركة: قطع الغيار للصيانة بس، والمستهلكات للمستهلكات بس']],
  ['3.9.1','2026-12-19',['📦 «مستهلكات بس»: إخفاء الأجهزة وقطع العملاء والتصليح بره والضمانات وبيانات الزيارات من العملاء']],
  ['3.9.0','2026-12-19',['🔧📦 نشاط الشركة: صيانة ومستهلكات، أو صيانة بس، أو مستهلكات بس — الجزء المقفول بيختفي خالص والبيانات بتفضل محفوظة']],
  ['3.8.0','2026-11-25',['✏️ رسم مكان الشركة الحقيقي (الأوض والأبواب والشبابيك) من جوه السيستم','📍 تحديد أوضة كل موظف من ملفه — والمكتب الحي بيترسم بشكل الشقة نفسها']],

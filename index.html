@@ -2258,13 +2258,14 @@ function openPartModal(id){
    <label class="f">سعر الشراء<input type="number" min="0" step="any" id="p_buy" value="${p.buy}"></label>
    <label class="f">سعر البيع<input type="number" min="0" step="any" id="p_sell" value="${p.sell}"></label>
    <label class="f">ضمان للعميل (شهور)<input type="number" min="0" step="1" id="p_wm" value="${p.wMonths||''}"></label>
-   <label class="f">ضمان للعميل (نبضات)<input type="number" min="0" step="1000" id="p_wp" value="${p.wPulses||''}"></label>${kitEditorHTML(p)}${condQtyHTML(p)}${partPhotoField(p)}</div>
+   <label class="f">ضمان للعميل (نبضات)<input type="number" min="0" step="1000" id="p_wp" value="${p.wPulses||''}"></label>${kitEditorHTML(p)}${condQtyHTML(p)}${partPhotoField(p)}${srcPickHTML()}</div>
    ${ll&&(ll.supWMonths||ll.supWPulses)?`<div class="muted small">آخر ضمان من المورد (${esc(S.suppliers.find(x=>x.id===lastSup.supplierId)?.name||'')} — ${fd(lastSup.date)}): ${wLabel({wMonths:ll.supWMonths,wPulses:ll.supWPulses})}</div>`:''}
    ${id?`<div class="row"><button type="button" class="btn sm" data-act="partVariant" data-id="${id}">+ نفس القطعة بحالة تانية</button><button type="button" class="btn sm" data-act="partBrandNew" data-id="${id}">+ من شركة مصنعة تانية</button><button type="button" class="btn sm danger" id="p_del">حذف الصنف</button></div>${sibsOf(p).length?`<div class="muted small">الحالات التانية: ${sibsOf(p).map(x=>`${condTxt(x)} (${esc(x.code)}) — ${n(x.qty)}`).join(' · ')}</div>`:''}`:''}`,()=>{
     const name=$('#p_name').value.trim();if(!name){toast('اكتب اسم القطعة');return false}
     const d={name,ptype:$('#p_type').value.trim(),brand:$('#p_brand').value.trim(),model:$('#p_model').value.trim(),ref:$('#p_ref').value.trim(),condition:$('#p_cond').value,buy:n($('#p_buy').value),sell:n($('#p_sell').value),qty:n($('#p_qty').value),min:n($('#p_min').value),wMonths:n($('#p_wm').value),wPulses:n($('#p_wp').value),photo:pPhoto,kit:kitRead()};if(!d.kit.length)d.kit=null;else{if(d.kit.some(c=>c.partId===id)){toast('القطعة مينفعش تبقى مكون في نفسها');return false}d.buy=kitCost(d);d.sell=kitSell(d)}
     if(id&&d.condition!==(p.condition||'new')&&sibsOf(p).some(x=>(x.condition||'new')===d.condition)){toast(`فيه صنف تاني لنفس القطعة بحالة "${CONDS[d.condition][0]}" — زوّد الكمية عليه بدل ما تغيّر الحالة`);return false}
-    if(id){Object.assign(p,d);condQtySave(p)}else S.parts.push({id:uid(),code:nextCode('spare'),cat:'spare',...d});save();toast('اتحفظ الصنف');render();
+    const _src=srcRead(),_old=id?n(p.qty):0;let _pid=id;
+    if(id){Object.assign(p,d);condQtySave(p)}else{_pid=uid();S.parts.push({id:_pid,code:nextCode('spare'),cat:'spare',...d})}srcApply(_src,_pid,d.name,n(d.qty)-_old,d.buy);save();toast('اتحفظ الصنف');render();
   });
   $('#p_ph').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{pPhoto=await compress(f,700,.6);$('#p_box').innerHTML=`<figure><img src="${pPhoto}" alt=""></figure>`}catch(_){toast('معرفتش أقرا الصورة')}};if($('#p_phd'))$('#p_phd').onclick=()=>{pPhoto='';$('#p_box').innerHTML=''};
   if(id)$('#p_del').onclick=()=>confirmBox(`حذف "${p.name}" من المخزن؟ التقارير القديمة هتفضل زي ما هي.`,()=>{S.parts=S.parts.filter(x=>x.id!==id);save();render()});
@@ -2272,7 +2273,7 @@ function openPartModal(id){
 }
 function openRestock(id){
   const p=part(id);
-  modal(`<h3>إضافة كمية — ${esc(p.name)}</h3><div class="grid g2"><label class="f">الكمية الواردة<input type="number" min="1" step="1" id="rs_q" value="1"></label><label class="f">سعر الشراء الجديد<input type="number" min="0" step="any" id="rs_b" value="${p.buy}"></label></div><div class="muted">المتاح حاليًا: ${n(p.qty)}</div>`,()=>{const q=n($('#rs_q').value);if(q<=0)return false;p.qty=n(p.qty)+q;p.buy=n($('#rs_b').value);save();toast('اتضافت الكمية');render()});
+  modal(`<h3>إضافة كمية — ${esc(p.name)}</h3><div class="grid g2"><label class="f">الكمية الواردة<input type="number" min="1" step="1" id="rs_q" value="1"></label><label class="f">سعر الشراء الجديد<input type="number" min="0" step="any" id="rs_b" value="${p.buy}"></label>${srcPickHTML()}</div><div class="muted">المتاح حاليًا: ${n(p.qty)}</div>`,()=>{const q=n($('#rs_q').value);if(q<=0)return false;p.qty=n(p.qty)+q;p.buy=n($('#rs_b').value);srcApply(srcRead(),p.id,p.name,q,p.buy);save();toast('اتضافت الكمية');render()});
 }
 
 /* =====================================================================
@@ -3757,7 +3758,7 @@ function openConsModal(id){
    <label class="f span2">اسم المنتج<input id="cn_n" value="${esc(p.name)}"></label>
    <label class="f">القسم (مثلاً: جل، شفرات، مطهرات)<input id="cn_g" list="cn_gl" value="${esc(p.group||'')}"><datalist id="cn_gl">${groups.map(g=>`<option value="${esc(g)}">`).join('')}</datalist></label>
    <label class="f">الوحدة (علبة، كرتونة، قطعة…)<input id="cn_u" value="${esc(p.unit||'')}"></label>
-   <label class="f">الكمية المتاحة<input type="number" step="1" id="cn_q" value="${p.qty}"></label>
+   <label class="f">الكمية المتاحة<input type="number" step="1" id="cn_q" value="${p.qty}"></label>${srcPickHTML()}
    <label class="f">حد التنبيه (أقل كمية)<input type="number" min="0" step="1" id="cn_m" value="${p.min}"></label>
    <label class="f">سعر الشراء<input type="number" min="0" step="any" id="cn_b" value="${p.buy}"></label>
    <label class="f">سعر البيع<input type="number" min="0" step="any" id="cn_s" value="${p.sell}"></label>
@@ -3767,7 +3768,8 @@ function openConsModal(id){
    ${id?'<div><button type="button" class="btn sm danger" id="cn_del">حذف المنتج</button></div>':''}`,()=>{
     const name=$('#cn_n').value.trim();if(!name){toast('اكتب اسم المنتج');return false}
     const d={name,cat:'cons',group:$('#cn_g').value.trim(),unit:$('#cn_u').value.trim(),qty:n($('#cn_q').value),min:n($('#cn_m').value),buy:n($('#cn_b').value),sell:n($('#cn_s').value),desc:$('#cn_d').value.trim(),ref:$('#cn_r').value.trim(),shop:$('#cn_sh').checked,hidePrice:$('#cn_hp')?.checked||false,photo,condition:'new'};
-    if(id)Object.assign(p,d);else S.parts.push({id:uid(),code:nextCode('cons'),...d});save();toast('اتحفظ المنتج');render();
+    const _src=srcRead(),_old=id?n(p.qty):0;let _pid=id;
+    if(id)Object.assign(p,d);else{_pid=uid();S.parts.push({id:_pid,code:nextCode('cons'),...d})}srcApply(_src,_pid,d.name,n(d.qty)-_old,d.buy);save();toast('اتحفظ المنتج');render();
   });
   $('#cn_ph').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{photo=await compress(f,520,.62);$('#cn_img').innerHTML=`<img src="${photo}" alt="">`}catch(_){toast('معرفتش أقرا الصورة')}};
   $('#cn_sh').onchange=e=>e.target.closest('.toggle').classList.toggle('on',e.target.checked);
@@ -6799,6 +6801,7 @@ function journal(){
     else if(x.dir==='in')E(x.date,`تحويل ${x.type==='goods'?'بضاعة':'فلوس'} من ${nm}`,[[x.type==='goods'?1300:1100,v,0],[1250,0,v]]);
     else if(x.dir==='payin')E(x.date,`سداد من ${nm}`,[[1100,v,0],[1250,0,v]]);
     else if(x.dir==='payout')E(x.date,`سداد لـ ${nm}`,[[1250,v,0],[1100,0,v]])});
+  CAPS().filter(x=>x.capKind==='goods').forEach(x=>{const v=Math.abs(n(x.amount));if(v)E(x.date,`رأس مال بضاعة — ${x.capBy||''}`,x.kind==='in'?[[1300,v,0],[3100,0,v]]:[[3100,v,0],[1300,0,v]])});
   CAPS().filter(x=>!x.capNoTr).forEach(x=>{const a=Math.abs(n(x.amount));E(x.date,`${x.kind==='in'?'إيداع':'سحب'} رأس مال — ${x.capBy||''}`,x.kind==='in'?[[1100,a,0],[3100,0,a]]:[[3100,a,0],[1100,0,a]])});
   SCS().filter(c=>c.status==='approved').forEach(c=>(c.adj||[]).forEach(a=>{const v=Math.abs(n(a.value));if(!v)return;E((c.approvedAt||'').slice(0,10)||c.date,`جرد #${pad(c.no)} — ${a.diff<0?'عجز':'زيادة'} ${a.name}`,a.diff<0?[[6200,v,0],[1300,0,v]]:[[1300,v,0],[6200,0,v]])}));
   return J.sort((a,b)=>a.date.localeCompare(b.date));
@@ -7255,7 +7258,7 @@ let XR_PRE='';
 
 
 /* ---------- فحص التحديثات ---------- */
-const APP_VER='3.13.1';
+const APP_VER='3.14.0';
 async function checkUpdate(){try{if(location.protocol==='file:')return;const t=await (await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APP_VER='([^']+)'/);if(m&&m[1]!==APP_VER)showUpd(m[1])}catch(e){}}
 function showUpd(v){if(document.getElementById('updBar'))return;const b=document.createElement('div');b.id='updBar';b.style.cssText='position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:80;background:#1d2b45;color:#fff;padding:10px 16px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.25);display:flex;gap:12px;align-items:center;font-weight:600;max-width:92vw';b.innerHTML='<span>🔄 فيه نسخة جديدة من السيستم</span><button type="button" style="background:#2b8fb8;color:#fff;border:0;border-radius:10px;padding:6px 14px;font:inherit;cursor:pointer">حدّث دلوقتي</button>';b.querySelector('button').onclick=()=>{location.replace(location.pathname+'?v='+encodeURIComponent(v)+location.hash)};document.body.appendChild(b)}
 setTimeout(checkUpdate,8000);setInterval(checkUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
@@ -9151,11 +9154,13 @@ function viewPartners(){
    <div class="seg" style="margin:6px 0 12px">${[['pct','النسبة المتفق عليها'],['cap','حسب رأس المال']].map(([k,l])=>`<button ${ed?`data-act="ptMode" data-k="${k}"`:'disabled'} class="${mode===k?'on':''}">${l}</button>`).join('')}</div>
    ${L.length?L.map((p,i)=>{const cap=ptCapital(p);const pc=mode==='cap'?(capTot>0?Math.max(0,cap)/capTot*100:0):n(p.pct);const u=p.uid?S.users.find(x=>x.id===p.uid):null;
      return `<div class="row" style="gap:12px;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;align-items:center">${av(p,i)}<div style="flex:1;min-width:0"><b>${esc(p.name)}</b><div class="muted small">${p.since?'شريك من '+fd(p.since):''}${p.phone?' · <span class="num">'+esc(p.phone)+'</span>':''}${u?' · ليه حساب على السيستم':''}</div></div>
-      <b class="num" style="font-size:1.3rem;color:var(--accent,#B98A35)">${(Math.round(pc*10)/10).toLocaleString('en-US')}%</b><div style="text-align:left;min-width:120px"><b class="num">${money(cap)}</b><div class="muted small">رأس المال</div></div>${ed?`<button class="btn sm" data-act="ptEdit" data-id="${p.id}">تعديل</button>`:''}</div>`}).join('')
+      <b class="num" style="font-size:1.3rem;color:var(--accent,#B98A35)">${(Math.round(pc*10)/10).toLocaleString('en-US')}%</b><div style="text-align:left;min-width:120px"><b class="num">${money(cap)}</b><div class="muted small">رأس المال</div>${(()=>{const o=ptCapParts(p);const t=[o.cash?'فلوس '+money(o.cash):'',o.goods?'بضاعة '+money(o.goods):'',o.asset?'أصول '+money(o.asset):'',o.settle?'تسوية '+(o.settle>0?'+':'')+money(o.settle):''].filter(Boolean);return t.length>1||o.goods||o.asset||o.settle?`<div class="muted small" style="font-size:.72rem">${t.join(' · ')}</div>`:''})()}</div>${ed?`<button class="btn sm" data-act="ptEdit" data-id="${p.id}">تعديل</button>`:''}</div>`}).join('')
      :'<div class="empty">لسه مفيش شركاء — دوس «+ شريك»، أو علّم «شريك في الشركة» وإنت بتضيف مستخدم</div>'}
    ${L.length&&mode==='pct'?`<div class="banner ${sum>100.001?'bad':sum<99.999?'info':'ok'} small">مجموع النسب: <b class="num">${(Math.round(sum*100)/100).toLocaleString('en-US')}%</b>${sum<99.999?` — الباقي (${(Math.round((100-sum)*100)/100).toLocaleString('en-US')}%) بيفضل في الشركة`:sum>100.001?' — أكتر من 100%! صلّح النسب':' ✓'}</div>`:''}
    ${L.length&&mode==='cap'?'<div class="banner info small">النسبة محسوبة من رأس مال كل شريك لحد آخر يوم في الفترة — بتتغير لوحدها مع أي إيداع أو سحب.</div>':''}
-   ${can('capital_move')?'<div class="row" style="margin-top:8px"><button class="btn sm" data-act="capMove" data-k="in">+ إيداع رأس مال</button><button class="btn sm" data-act="capMove" data-k="out">− سحب من رأس المال</button></div>':''}</div>`;
+   ${(()=>{const h=ptSettleHint();if(!h)return '';if(h.from)return `<div class="banner info small">⚖️ علشان رأس مالكم يبقى متساوي: <b>${esc(h.from.name)}</b> يدفع لـ <b>${esc(h.to.name)}</b> <b class="num">${money(h.amount)}</b></div>`;return `<div class="banner info small">⚖️ متوسط رأس المال ${money(h.avg)}: ${h.caps.map(x=>`${esc(x.p.name)} ${x.c>=h.avg?'زيادة':'ناقص'} ${money(Math.abs(x.c-h.avg))}`).join(' · ')}</div>`})()}
+   ${can('capital_move')?`<div class="row" style="margin-top:8px;flex-wrap:wrap"><button class="btn sm" data-act="capMove" data-k="in">+ إيداع رأس مال</button><button class="btn sm" data-act="capMove" data-k="out">− سحب من رأس المال</button>${ed&&L.length>1?'<button class="btn sm" data-act="ptSettle">⚖️ تسوية بين الشركاء</button>':''}</div>`:''}
+   ${L.length?'<div class="muted small" style="margin-top:6px">💡 وإنت بتضيف صنف أو كمية في المخزن، اختار «جايبها» شريك — وقيمتها تتحسب على رأس ماله.</div>':''}</div>`;
   const P0=ptPeriod(),pl=plFor(P0.from,P0.to),P={...P0,...pl},rows=ptShares(P),y=PT_Y||today().slice(0,4),q=PT_Q||(Math.floor((+today().slice(5,7)-1)/3)+1);
   const years=[...new Set([today().slice(0,4),...journal().map(e=>e.date.slice(0,4))])].sort().reverse();
   const right=`<div class="panel"><div class="row between" style="flex-wrap:wrap;gap:8px"><div><h3 style="margin:0">📊 توزيع الأرباح</h3><div class="muted small">صافي الربح من قائمة الدخل — بعد تكلفة القطع والأجهزة والمصاريف والمرتبات</div></div>
@@ -9397,6 +9402,29 @@ Object.assign(X9,{rsOpen:()=>rsOpen()});
 var BOSS_MIG=0;
 async function bossMig(){const L=(S.users||[]).filter(u=>!u.owner&&u.active!==false&&u.role!=='clinic'&&(u.nonEmp||u.partner)&&(u.role!=='admin'||'perms' in u));
   for(const u of L){u.role='admin';delete u.perms;try{await saveUserDoc(u)}catch(e){}}if(L.length){toast(`👑 ${L.map(u=>u.name).join('، ')} — بقى ليهم كل الصلاحيات`);render()}}
+/* بضاعة جايبها شريك = رأس مال عيني (قيمة الكمية × سعر الشراء بتتحسب على رأس ماله) */
+function srcPickHTML(){if(typeof PTS!=='function'||!subMod('partners')||!PTS().length||!can('capital_move'))return '';
+  return `<div class="f span2 src-pick" style="border:1px dashed var(--line);border-radius:12px;padding:8px 10px"><span>البضاعة دي جاية منين؟ <span class="muted small">(على الكمية اللي بتزيد بس)</span></span><div class="seg" style="margin-top:4px;flex-wrap:wrap"><button type="button" class="on" data-src="">الشركة (عادي)</button>${PTS().map(p=>`<button type="button" data-src="${p.id}">🤝 ${esc(p.name)} جايبها</button>`).join('')}</div><div class="muted small src-note" hidden>قيمتها (الكمية × سعر الشراء) هتتحسب على رأس مال الشريك ده</div></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('.src-pick [data-src]');if(!b)return;e.preventDefault();b.closest('.src-pick').querySelectorAll('[data-src]').forEach(x=>x.classList.toggle('on',x===b));const nt=b.closest('.src-pick').querySelector('.src-note');if(nt)nt.hidden=!b.dataset.src});
+const srcRead=()=>document.querySelector('.src-pick [data-src].on')?.dataset.src||'';
+function srcApply(pid,partId,name,qty,cost){if(!pid||!(qty>0))return;const p=PTS().find(x=>x.id===pid);if(!p)return;const v=n(qty*n(cost));if(v<=0){toast('مفيش سعر شراء — قيمة البضاعة ما اتحسبتش على رأس المال');return}
+  (S.treasury=S.treasury||[]).push({id:uid(),kind:'in',cap:true,capNoTr:true,capKind:'goods',capPid:p.id,capBy:p.name,partId,qty,unitCost:n(cost),amount:v,date:today(),capNote:`بضاعة: ${name} × ${qty}`,notes:`رأس مال بضاعة — ${p.name} — ${name} × ${qty}`,by:ME.id,byName:pubName(),createdAt:new Date().toISOString()});
+  setTimeout(()=>toast(`اتحسبت ${money(v)} على رأس مال ${p.name}`),400)}
+function ptCapParts(p){const o={cash:n(p.capStart),goods:0,asset:0,settle:0};ptMoves(p).filter(x=>x.capKind!=='profit').forEach(x=>{const v=(x.kind==='in'?1:-1)*Math.abs(n(x.amount));if(x.capKind==='goods')o.goods+=v;else if(x.capKind==='asset')o.asset+=v;else if(x.capKind==='settle')o.settle+=v;else o.cash+=v});return o}
+// تسوية بين الشركاء: شريك بيدفع لشريك من برّه الشركة علشان رأس المال يتساوى
+function ptSettleHint(){const L=PTS();if(L.length<2)return null;const caps=L.map(p=>({p,c:ptCapital(p)}));const avg=caps.reduce((a,x)=>a+x.c,0)/caps.length;
+  if(L.length===2){const [a,b]=caps[0].c>=caps[1].c?caps:[caps[1],caps[0]];const d=n((a.c-b.c)/2);return d>0.009?{from:b.p,to:a.p,amount:d}:null}return{avg,caps}}
+function ptSettle(){const L=PTS();if(L.length<2){toast('محتاج شريكين على الأقل');return}const h=ptSettleHint();const def=h&&h.from?h:null;
+  modal(`<h3>⚖️ تسوية بين الشركاء</h3><div class="muted small">شريك بيدفع لشريك فلوس من برّه الشركة (مش من الخزينة) — رأس مال اللي دفع بيزيد، ورأس مال اللي استلم بيقل بنفس المبلغ.</div><div class="grid g2" style="margin-top:8px">
+   <label class="f">مين اللي دفع<select id="ps_f">${L.map(p=>`<option value="${p.id}" ${def&&def.from.id===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label>
+   <label class="f">دفع لمين<select id="ps_t">${L.map(p=>`<option value="${p.id}" ${def&&def.to.id===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label>
+   <label class="f">المبلغ<input id="ps_a" type="number" min="0" step="any" value="${def?n(def.amount):''}"></label><label class="f">التاريخ<input id="ps_d" type="date" value="${today()}"></label>
+   <label class="f span2">ملاحظة<input id="ps_n"></label></div>${def?`<div class="banner info small">علشان رأس مالكم يبقى متساوي: ${esc(def.from.name)} يدفع لـ ${esc(def.to.name)} <b class="num">${money(def.amount)}</b></div>`:''}`,()=>{
+    const f=PTS().find(p=>p.id===$('#ps_f').value),t=PTS().find(p=>p.id===$('#ps_t').value),a=n($('#ps_a').value);if(!f||!t||f.id===t.id){toast('اختار شريكين مختلفين');return false}if(a<=0){toast('اكتب المبلغ');return false}
+    const d=$('#ps_d').value||today(),note=$('#ps_n').value.trim(),base={cap:true,capNoTr:true,capKind:'settle',amount:a,date:d,by:ME.id,byName:pubName(),createdAt:new Date().toISOString()};
+    S.treasury=S.treasury||[];S.treasury.push({...base,id:uid(),kind:'in',capPid:f.id,capBy:f.name,capNote:`تسوية: دفع لـ ${t.name}${note?' — '+note:''}`,notes:`تسوية شركاء — ${f.name} دفع لـ ${t.name}`},{...base,id:uid(),kind:'out',capPid:t.id,capBy:t.name,capNote:`تسوية: استلم من ${f.name}${note?' — '+note:''}`,notes:`تسوية شركاء — ${t.name} استلم من ${f.name}`});
+    save();toast('اتسجلت التسوية');render()})}
+Object.assign(X9,{ptSettle:()=>ptSettle()});Object.assign(NEED9,{ptSettle:'partners_edit'});
 /* =====================================================================
    قراءة شاشة الجهاز بالصورة + متابعة القراءات + تنبيهات الجهاز
    ===================================================================== */
@@ -9935,6 +9963,7 @@ Object.assign(X9,{wrBig:()=>wrBig(),wrCopy:async()=>{try{await navigator.clipboa
 
 /* ---------- رقم الإصدار وإيه الجديد ---------- */
 const RELEASES=[
+ ['3.14.0','2026-12-20',['🤝📦 بضاعة جايبها شريك: وإنت بتضيف صنف أو كمية تختار مين جايبها، وقيمتها تتحسب على رأس ماله','⚖️ تسوية بين الشركاء: شريك يدفع لشريك علشان رأس المال يتساوى — والسيستم بيقولك المبلغ']],
  ['3.13.1','2026-12-20',['👑 «صاحب الشركة / شريك» وإنت بتضيف مستخدم بقى بياخد كل الصلاحيات على طول (والحسابات القديمة اتصلّحت لوحدها)']],
  ['3.13.0','2026-12-20',['🧹 تصفير وبداية جديدة من الإعدادات (لصاحب الشركة): تختار تصفّر الخزينة أو التقارير أو الفواتير أو الكميات أو رأس المال — وبينزّل نسخة قبل المسح','🤝 تعمل حساب دخول للشريك من صفحة الشركاء على طول (بكل الصلاحيات)']],
  ['3.12.0','2026-12-20',['🪑 الأصول في رأس المال: مكاتب وتكييفات وكراسي بعددها وتكلفتها — الشركة اشترتها أو جايبها شريك (بتتحسب على رأس ماله)','🔁 تحويلات بين الشركات: تحوّل بضاعة أو فلوس لشركة تانية بتستخدم السيستم، وتبعتلها لينك تستلم بيه، والمديونية بتتسجل عند الاتنين']],

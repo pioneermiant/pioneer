@@ -1237,6 +1237,7 @@ function render(){try{deptsApply()}catch(e){}try{invNoTick()}catch(e){}if(PM_DEM
   if(location.hash==='#dev-archive'){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}if(isDev(ME)){VIEW='archive';PARAM=null}}
   if(!allowed(VIEW,PARAM))VIEW='home';
   if(ICO_IN&&ME&&!ICO_OPEN&&!PM_DEMO)setTimeout(icoIncoming,600);
+  if(ME&&isOwnerU(ME)&&!BOSS_MIG&&(S.users||[]).length>1){BOSS_MIG=1;setTimeout(bossMig,1200)}
   const badge={requests:can('requests')?S.requests.filter(r=>r.status==='new').length:0,hr:can('hr')?(S.hr||[]).filter(x=>x.status==='pending'&&x.uid!==ME.id).length:0,custody:can('custody')?(S.custody||[]).filter(x=>x.kind==='expense'&&x.status==='pending'&&x.uid!==ME.id).length:0,orders:(S.orders||[]).filter(o=>can('orders_manage')?o.status==='new':o.assignedTo===ME.id&&['assigned','preparing','out'].includes(o.status)).length};
   badge.requests+=can('requests')&&wrAllowed()?(S.webreq||[]).filter(x=>(x.status||'new')==='new').length:0;badge.hr=approvalItems().filter(a=>a.t!=='voucher'&&a.t!=='suppay').length;badge.treasury=can('treasury')?(S.vouchers||[]).filter(x=>x.status==='approved').length+approvalItems().filter(a=>a.t==='voucher'||a.t==='suppay').length:0;badge.custody=(can('custody')?(S.custody||[]).filter(x=>x.kind==='expense'&&x.status==='pending').length:0)+HOS().filter(h=>h.status==='pending'&&h.to===ME.id).length;
   const cur=tabOf(VIEW);
@@ -4223,8 +4224,8 @@ function openUserModal(id,role='engineer',clientId=''){
    <label class="f">اسم المستخدم (إنجليزي)<input id="us_user" value="${esc(u?.username||'')}" autocapitalize="off" ${u&&ONLINE?'readonly':''} required></label>
    ${roleSel}
    ${!isCl&&!isOw?`<label class="f span2">المدير المباشر (أول واحد بيوافق على طلباته)<select id="us_mgr"><option value="">— مفيش —</option>${S.users.filter(x=>STAFF_ROLES.includes(x.role)&&x.active!==false&&x.id!==u?.id&&!x.owner).map(x=>`<option value="${x.id}" ${x.id===u?.managerId?'selected':''}>${esc(x.name)} — ${esc(x.jobTitle||roleLbl(x)||'')}</option>`).join('')}</select></label>`:''}
-   ${!isCl&&!isOw&&isOwnerU(ME)&&subMod('partners')?`<label class="row span2" style="gap:6px;border:1px solid var(--line);border-radius:12px;padding:8px 10px"><input type="checkbox" id="us_pt" style="width:auto" ${u?.partner?'checked':''}> <span><b>🤝 شريك في الشركة</b> <span class="muted small">— بياخد كل الصلاحيات زي صاحب الشركة، وبيتضاف لصفحة «الشركاء والأرباح» (حدد نسبته من هناك)</span></span></label>`:''}
-   ${!isCl&&!isOw&&isOwnerU(ME)?`<label class="row span2" style="gap:6px"><input type="checkbox" id="us_ne" style="width:auto" ${u?.nonEmp?'checked':''}> <span><b>مش موظف (صاحب الشركة / شريك)</b> <span class="muted small">— ملوش بصمة ولا مرتب ولا ملف موظف ومش بيظهر في الحضور والمرتبات</span></span></label>`:''}
+   ${!isCl&&!isOw&&isOwnerU(ME)&&subMod('partners')?`<label class="row span2" style="gap:6px;border:1px solid var(--line);border-radius:12px;padding:8px 10px"><input type="checkbox" id="us_pt" style="width:auto" ${u?.partner?'checked':''} onchange="const pb=document.getElementById('permBox');if(pb){const on=[...document.querySelectorAll('#us_ne,#us_pt')].some(x=>x.checked);pb.style.display=on?'none':'';let nt=document.getElementById('us_bossnote');if(!nt){nt=document.createElement('div');nt.id='us_bossnote';nt.className='banner ok small';nt.textContent='👑 الحساب ده هياخد كل الصلاحيات زي صاحب الشركة';pb.parentNode.insertBefore(nt,pb)}nt.hidden=!on}" > <span><b>🤝 شريك في الشركة</b> <span class="muted small">— بياخد كل الصلاحيات زي صاحب الشركة، وبيتضاف لصفحة «الشركاء والأرباح» (حدد نسبته من هناك)</span></span></label>`:''}
+   ${!isCl&&!isOw&&isOwnerU(ME)?`<label class="row span2" style="gap:6px"><input type="checkbox" id="us_ne" style="width:auto" ${u?.nonEmp?'checked':''} onchange="const pb=document.getElementById('permBox');if(pb){const on=[...document.querySelectorAll('#us_ne,#us_pt')].some(x=>x.checked);pb.style.display=on?'none':'';let nt=document.getElementById('us_bossnote');if(!nt){nt=document.createElement('div');nt.id='us_bossnote';nt.className='banner ok small';nt.textContent='👑 الحساب ده هياخد كل الصلاحيات زي صاحب الشركة';pb.parentNode.insertBefore(nt,pb)}nt.hidden=!on}" > <span><b>👑 صاحب الشركة / شريك</b> <span class="muted small">— بياخد كل الصلاحيات، وملوش بصمة ولا مرتب ولا ملف موظف</span></span></label>`:''}
    ${!isCl&&!isOw?`<label class="row span2" style="gap:6px"><input type="checkbox" id="us_hr" style="width:auto" ${u?.hideResults?'':'checked'}> <span><b>يشوف نتايج شغله</b> <span class="muted small">— تقاريره ومبيعاته وتقييماته وأرقامه في الرئيسية</span></span></label>`:''}
    ${!isCl&&!isOw?`${jtFields(u)}<label class="f">${JT().length?'مسمى إضافي (اختياري)':'المسمى الوظيفي (اختياري)'}<input id="us_job" value="${esc(u?(u.jobFree??((u.jobTitles||[]).length?'':u.jobTitle||'')):'')}" placeholder="مثلاً: مدير قسم المستهلكات"></label><label class="f">موبايل (للواتساب)<input id="us_ph" type="tel" value="${esc(u?.phone||'')}"></label>`:''}
    ${isCl?`<label class="f span2">العيادة / العميل<select id="us_client">${CL().map(x=>`<option value="${x.id}" ${x.id===(u?.clientId||clientId)?'selected':''}>${esc(cName(x))}${cSub(x)?' – '+esc(cSub(x)):''}</option>`).join('')}</select></label>`:''}
@@ -4234,13 +4235,13 @@ function openUserModal(id,role='engineer',clientId=''){
      <div class="row" id="us_scd" style="gap:6px;flex-wrap:wrap;${(u?.scope)==='depts'?'':'display:none'}">${Object.entries(DEPTS).map(([k,l])=>`<label class="row" style="gap:4px;border:1px solid var(--line);border-radius:99px;padding:3px 10px"><input type="checkbox" class="us-scd" value="${k}" style="width:auto" ${(u?.scopeDepts||[]).includes(k)?'checked':''}> ${l}</label>`).join('')}</div></div></div>`:''}`:`<div id="cpWrap">${cpBox(c)}</div><div class="muted small">الصلاحيات دي للعيادة كلها — وتقدر تعدّلها كمان من صفحة العيادة ← تعديل البيانات.</div>`}
    ${!u?'<div class="muted small">ابعت اسم المستخدم وكلمة السر للشخص ده علشان يدخل بيهم.</div>':''}`,async()=>{
     const name=$('#us_name').value.trim(),un=normD($('#us_user').value).trim().toLowerCase(),pw=normD($('#us_pass')?.value||'');
-    const cid=$('#us_client')?.value||'';const isPt=!isCl&&!isOw&&!!$('#us_pt')?.checked;const role2=isPt?'admin':usRoleV(r);const dept=$('#us_dept')?.value||'';
-    const perms=!isCl&&!isOw?(isPt?Object.fromEntries(PERMS.map(([k])=>[k,true])):Object.fromEntries(PERMS.map(([k])=>[k,actPermOk(k)?!!$(`#permBox .pm[value="${k}"]`)?.checked:!!(u&&permsOf(u)[k])]))):undefined;
+    const cid=$('#us_client')?.value||'';const isPt=!isCl&&!isOw&&!!$('#us_pt')?.checked;const isBoss=isPt||(!isCl&&!isOw&&!!$('#us_ne')?.checked);const role2=isBoss?'admin':usRoleV(r);const dept=$('#us_dept')?.value||'';
+    const perms=!isCl&&!isOw?(isBoss?undefined:Object.fromEntries(PERMS.map(([k])=>[k,actPermOk(k)?!!$(`#permBox .pm[value="${k}"]`)?.checked:!!(u&&permsOf(u)[k])]))):undefined;
     const ptLink=uu=>{if(!isPt||!uu)return;const L=PTS();if(!L.some(x=>x.uid===uu.id)){const byName=L.find(x=>!x.uid&&x.name===uu.name);S.settings.partners=byName?L.map(x=>x===byName?{...x,uid:uu.id}:x):[...L,{id:uid(),name:uu.name,phone:uu.phone||'',pct:0,since:today(),capStart:0,uid:uu.id}];save()}};
     if(isCl&&!cid){toast('اختار العيادة');return false}
     const extra=!isCl&&!isOw?{...(document.querySelector('[name=us_sc]')?{scope:document.querySelector('[name=us_sc]:checked')?.value||'all',scopeDepts:$$('.us-scd:checked').map(x=>x.value)}:{}),...jtGet(),phone:$('#us_ph').value.trim(),dept,managerId:$('#us_mgr')?.value||'',nonEmp:isPt||($('#us_ne')?$('#us_ne').checked:!!u?.nonEmp),...($('#us_pt')?{partner:isPt}:{}),...($('#us_th')?{theme:$('#us_th').value}:{}),...($('#us_lay')?{layout:$('#us_lay').value}:{}),hideResults:$('#us_hr')?!$('#us_hr').checked:!!u?.hideResults}:{};
     if(!u&&isCl){readCpBox(client(cid));save()}
-    if(!u){const nu=await createUser({name,username:un,pw,role:role2,clientId:cid,perms});if(!isCl){Object.assign(nu,extra);if(perms)nu.perms=perms;await saveUserDoc(nu).catch(()=>{});ptLink(nu)}toast(isPt?'اتعمل الحساب — حدد نسبة الشريك من «الشركاء والأرباح»':'اتعمل الحساب');render();return}
+    if(!u){const nu=await createUser({name,username:un,pw,role:role2,clientId:cid,perms});if(!isCl){Object.assign(nu,extra);if(perms)nu.perms=perms;if(isBoss)delete nu.perms;await saveUserDoc(nu).catch(()=>{});ptLink(nu)}toast(isPt?'اتعمل الحساب — حدد نسبة الشريك من «الشركاء والأرباح»':'اتعمل الحساب');render();return}
     if(!name){toast('اكتب الاسم');return false}
     if(!ONLINE){
       if(!USER_RE.test(un)){toast('اسم المستخدم لازم حروف إنجليزي صغيرة أو أرقام');return false}
@@ -4250,7 +4251,7 @@ function openUserModal(id,role='engineer',clientId=''){
       u.username=un;if(pw){u.hash=pwHash(un,pw);keepSecret(u.id,un,pw)}
     }
     if(isCl){const cc=client(cid);readCpBox(cc);save()}
-    u.name=name;if(cid)u.clientId=cid;if($('#us_th'))u.theme=$('#us_th').value;if($('#us_lay'))u.layout=$('#us_lay').value;if(!isCl&&!isOw){u.role=role2;if(perms)u.perms=perms;Object.assign(u,extra)}
+    u.name=name;if(cid)u.clientId=cid;if($('#us_th'))u.theme=$('#us_th').value;if($('#us_lay'))u.layout=$('#us_lay').value;if(!isCl&&!isOw){u.role=role2;if(perms)u.perms=perms;Object.assign(u,extra);if(isBoss)delete u.perms}
     await saveUserDoc(u);ptLink(u);if(ME.id===u.id)ME=u;toast('اتحفظ — الصلاحيات الجديدة بتشتغل مع المستخدم من أول دخول جاي');render();
   });
   if(isOw)return;
@@ -7254,7 +7255,7 @@ let XR_PRE='';
 
 
 /* ---------- فحص التحديثات ---------- */
-const APP_VER='3.13.0';
+const APP_VER='3.13.1';
 async function checkUpdate(){try{if(location.protocol==='file:')return;const t=await (await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APP_VER='([^']+)'/);if(m&&m[1]!==APP_VER)showUpd(m[1])}catch(e){}}
 function showUpd(v){if(document.getElementById('updBar'))return;const b=document.createElement('div');b.id='updBar';b.style.cssText='position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:80;background:#1d2b45;color:#fff;padding:10px 16px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.25);display:flex;gap:12px;align-items:center;font-weight:600;max-width:92vw';b.innerHTML='<span>🔄 فيه نسخة جديدة من السيستم</span><button type="button" style="background:#2b8fb8;color:#fff;border:0;border-radius:10px;padding:6px 14px;font:inherit;cursor:pointer">حدّث دلوقتي</button>';b.querySelector('button').onclick=()=>{location.replace(location.pathname+'?v='+encodeURIComponent(v)+location.hash)};document.body.appendChild(b)}
 setTimeout(checkUpdate,8000);setInterval(checkUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
@@ -9179,8 +9180,8 @@ function ptEdit(id){const p=id?PTS().find(x=>x.id===id):null;const uo=S.users.fi
     const others=PTS().filter(x=>x.id!==p?.id).reduce((a,x)=>a+n(x.pct),0);if(ptMode()==='pct'&&others+pct>100.001){toast(`مجموع النسب هيبقى ${Math.round((others+pct)*100)/100}% — أكتر من 100%`);return false}
     let uidv=$('#pt_u').value||'';
     if(uidv==='__new'){const un=normD($('#pt_un').value).trim().toLowerCase(),pw=normD($('#pt_pw').value);if(!USER_RE.test(un)){toast('اسم المستخدم لازم حروف إنجليزي صغيرة أو أرقام');return false}if(S.users.some(x=>x.username===un)){toast('اسم المستخدم ده موجود');return false}if(pw.length<6){toast('كلمة السر 6 على الأقل');return false}
-      try{const perms=Object.fromEntries(PERMS.map(([k])=>[k,true]));const nu=await createUser({name,username:un,pw,role:'admin',clientId:'',perms});Object.assign(nu,{partner:true,nonEmp:true,phone:$('#pt_ph').value.trim(),perms});await saveUserDoc(nu).catch(()=>{});uidv=nu.id;toast('اتعمل حساب الشريك — ابعتله اسم المستخدم وكلمة السر')}catch(e){toast('معرفتش أعمل الحساب: '+(e?.message||e));return false}}
-    else if(uidv){const uu=S.users.find(x=>x.id===uidv);if(uu&&!uu.partner&&isOwnerU(ME)){uu.partner=true;uu.nonEmp=true;uu.role='admin';uu.perms=Object.fromEntries(PERMS.map(([k])=>[k,true]));await saveUserDoc(uu).catch(()=>{})}}
+      try{const nu=await createUser({name,username:un,pw,role:'admin',clientId:''});Object.assign(nu,{partner:true,nonEmp:true,phone:$('#pt_ph').value.trim()});delete nu.perms;await saveUserDoc(nu).catch(()=>{});uidv=nu.id;toast('اتعمل حساب الشريك — ابعتله اسم المستخدم وكلمة السر')}catch(e){toast('معرفتش أعمل الحساب: '+(e?.message||e));return false}}
+    else if(uidv){const uu=S.users.find(x=>x.id===uidv);if(uu&&isOwnerU(ME)&&(!uu.partner||uu.role!=='admin'||'perms' in uu)){uu.partner=true;uu.nonEmp=true;uu.role='admin';delete uu.perms;await saveUserDoc(uu).catch(()=>{})}}
     const rec={...(p||{id:uid()}),name,phone:$('#pt_ph').value.trim(),pct,since:$('#pt_s').value||'',capStart:n($('#pt_c').value),uid:uidv};
     S.settings.partners=[...PTS().filter(x=>x.id!==rec.id),rec];save();toast('اتحفظ');render()});
   $('#pt_u').addEventListener('change',e=>{$('#pt_nacc').hidden=e.target.value!=='__new'})}
@@ -9313,7 +9314,7 @@ function icoPay(coId){const co=ICO_COS().find(c=>c.id===coId);if(!co)return;cons
     S.treasury=S.treasury||[];S.treasury.push(x,{id:uid(),kind:dir==='payin'?'in':'out',icoRef:x.id,amount:a,date,safe,notes:`${dir==='payin'?'سداد من':'سداد لـ'} ${co.name}${note?' — '+note:''}`,by:ME.id,byName:pubName(),createdAt:new Date().toISOString()});save();toast('اتسجل');render()});
   $$('[data-icop]').forEach(b2=>b2.onclick=()=>$$('[data-icop]').forEach(x=>x.classList.toggle('on',x===b2)))}
 // استلام تحويل وارد من لينك
-let ICO_OPEN=false;
+var ICO_OPEN=false;
 function icoIncoming(){if(ICO_OPEN||!ICO_IN||!ME||isClinic())return;const d=icoDec(ICO_IN);ICO_OPEN=true;
   const done=()=>{try{sessionStorage.removeItem('pm-ico')}catch(e){}ICO_IN=null};
   if(!d||!d.id||!d.from){done();toast('لينك التحويل مش سليم');return}
@@ -9392,6 +9393,10 @@ async function rsRun(cats,all,ops){
   const tot=Object.values(gone).reduce((a,x)=>a+x.length,0);
   toast(fail?`اتمسح ${tot-fail} — وفيه ${fail} ماتمسحوش (صلاحيات) — كلّم Beam Care`:`✅ اتصفّر — اتمسح ${tot} سجل، والنسخة نزلت على جهازك`);go('home')}
 Object.assign(X9,{rsOpen:()=>rsOpen()});
+// أصحاب الشركة والشركاء: كل الصلاحيات (حساب مدير من غير قايمة صلاحيات) — بيتصلّح لوحده للحسابات القديمة
+var BOSS_MIG=0;
+async function bossMig(){const L=(S.users||[]).filter(u=>!u.owner&&u.active!==false&&u.role!=='clinic'&&(u.nonEmp||u.partner)&&(u.role!=='admin'||'perms' in u));
+  for(const u of L){u.role='admin';delete u.perms;try{await saveUserDoc(u)}catch(e){}}if(L.length){toast(`👑 ${L.map(u=>u.name).join('، ')} — بقى ليهم كل الصلاحيات`);render()}}
 /* =====================================================================
    قراءة شاشة الجهاز بالصورة + متابعة القراءات + تنبيهات الجهاز
    ===================================================================== */
@@ -9930,6 +9935,7 @@ Object.assign(X9,{wrBig:()=>wrBig(),wrCopy:async()=>{try{await navigator.clipboa
 
 /* ---------- رقم الإصدار وإيه الجديد ---------- */
 const RELEASES=[
+ ['3.13.1','2026-12-20',['👑 «صاحب الشركة / شريك» وإنت بتضيف مستخدم بقى بياخد كل الصلاحيات على طول (والحسابات القديمة اتصلّحت لوحدها)']],
  ['3.13.0','2026-12-20',['🧹 تصفير وبداية جديدة من الإعدادات (لصاحب الشركة): تختار تصفّر الخزينة أو التقارير أو الفواتير أو الكميات أو رأس المال — وبينزّل نسخة قبل المسح','🤝 تعمل حساب دخول للشريك من صفحة الشركاء على طول (بكل الصلاحيات)']],
  ['3.12.0','2026-12-20',['🪑 الأصول في رأس المال: مكاتب وتكييفات وكراسي بعددها وتكلفتها — الشركة اشترتها أو جايبها شريك (بتتحسب على رأس ماله)','🔁 تحويلات بين الشركات: تحوّل بضاعة أو فلوس لشركة تانية بتستخدم السيستم، وتبعتلها لينك تستلم بيه، والمديونية بتتسجل عند الاتنين']],
  ['3.11.0','2026-12-20',['🤝 الشركاء وتوزيع الأرباح: نسبة ورأس مال كل شريك، ونصيب كل واحد من صافي الربح كل ربع سنة، وصرف الأرباح من الخزينة — و«شريك في الشركة» وإنت بتضيف مستخدم بياخد كل الصلاحيات']],

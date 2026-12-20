@@ -3295,6 +3295,7 @@ function viewSettings(){
   const s=S.settings;
   return `<div class="row between"><h2>الإعدادات</h2>${(isOwnerU(ME)||isDev(ME))&&subMod('export')?'<button class="btn" data-act="exportAll">⬇️ تحميل كل بياناتي (Excel)</button>':''}</div>
   ${psupCard()}${slpCard()}
+  ${rsCard()}
   ${can('partners_view')&&subMod('partners')?`<div class="panel row between" style="flex-wrap:wrap;gap:8px"><div><b>🤝 الشركاء</b><div class="muted small">${PTS().length?PTS().length+' شريك — ':''}أسماء الشركاء ونسبة كل واحد ورأس ماله، وتوزيع الأرباح كل ربع سنة</div></div><button class="btn" data-go="partners">${PTS().length?'افتح الشركاء':'+ ضيف الشركاء'}</button></div>`:''}
   <form id="sf" class="grid">
   <div class="panel grid g2"><h3 style="grid-column:1/-1;margin:0">اسم الشركة واللوجو</h3><div class="muted small" style="grid-column:1/-1">بيظهروا في السيستم كله: القايمة، وشاشة الدخول، واسم الأبلكيشن وأيقونته على الموبايل، والتقارير والفواتير.</div>
@@ -7253,7 +7254,7 @@ let XR_PRE='';
 
 
 /* ---------- فحص التحديثات ---------- */
-const APP_VER='3.12.0';
+const APP_VER='3.13.0';
 async function checkUpdate(){try{if(location.protocol==='file:')return;const t=await (await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APP_VER='([^']+)'/);if(m&&m[1]!==APP_VER)showUpd(m[1])}catch(e){}}
 function showUpd(v){if(document.getElementById('updBar'))return;const b=document.createElement('div');b.id='updBar';b.style.cssText='position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:80;background:#1d2b45;color:#fff;padding:10px 16px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.25);display:flex;gap:12px;align-items:center;font-weight:600;max-width:92vw';b.innerHTML='<span>🔄 فيه نسخة جديدة من السيستم</span><button type="button" style="background:#2b8fb8;color:#fff;border:0;border-radius:10px;padding:6px 14px;font:inherit;cursor:pointer">حدّث دلوقتي</button>';b.querySelector('button').onclick=()=>{location.replace(location.pathname+'?v='+encodeURIComponent(v)+location.hash)};document.body.appendChild(b)}
 setTimeout(checkUpdate,8000);setInterval(checkUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
@@ -9171,12 +9172,18 @@ function ptEdit(id){const p=id?PTS().find(x=>x.id===id):null;const uo=S.users.fi
    <label class="f">الاسم<input id="pt_n" value="${esc(p?.name||'')}"></label><label class="f">التليفون<input id="pt_ph" type="tel" dir="ltr" value="${esc(p?.phone||'')}"></label>
    <label class="f">نسبته من الأرباح %<input id="pt_p" type="number" min="0" max="100" step="any" value="${p?n(p.pct):''}"></label><label class="f">شريك من تاريخ<input id="pt_s" type="date" value="${p?.since||today()}"></label>
    <label class="f">رأس المال اللي بدأ بيه<input id="pt_c" type="number" min="0" step="any" value="${p?n(p.capStart)||'':''}"><span class="muted small">أي إيداع أو سحب بعد كده سجّله من «إيداع رأس مال» باسمه</span></label>
-   <label class="f">حسابه على السيستم (اختياري)<select id="pt_u"><option value="">— من غير حساب —</option>${uo.map(u=>`<option value="${u.id}" ${p?.uid===u.id?'selected':''}>${esc(u.name)}</option>`).join('')}</select></label></div>
-   ${p?`<button type="button" class="btn sm" style="color:var(--bad)" data-act="ptDel" data-id="${p.id}">حذف الشريك</button>`:''}`,()=>{
+   <label class="f">حسابه على السيستم<select id="pt_u"><option value="">— من غير حساب —</option>${isOwnerU(ME)&&!p?.uid?'<option value="__new">+ اعمل له حساب دخول جديد</option>':''}${uo.map(u=>`<option value="${u.id}" ${p?.uid===u.id?'selected':''}>${esc(u.name)}</option>`).join('')}</select></label>
+   <div id="pt_nacc" class="grid g2 span2" hidden style="border:1px dashed var(--line);border-radius:12px;padding:8px"><label class="f">اسم المستخدم (إنجليزي)<input id="pt_un" dir="ltr" autocapitalize="off" autocorrect="off" spellcheck="false"></label><label class="f">كلمة السر<input id="pt_pw" type="text" dir="ltr"></label><div class="muted small span2">الحساب ده بياخد كل الصلاحيات زي صاحب الشركة</div></div></div>
+   ${p?`<button type="button" class="btn sm" style="color:var(--bad)" data-act="ptDel" data-id="${p.id}">حذف الشريك</button>`:''}`,async()=>{
     const name=$('#pt_n').value.trim(),pct=n($('#pt_p').value);if(!name){toast('اكتب الاسم');return false}if(pct<0||pct>100){toast('النسبة من 0 لـ 100');return false}
     const others=PTS().filter(x=>x.id!==p?.id).reduce((a,x)=>a+n(x.pct),0);if(ptMode()==='pct'&&others+pct>100.001){toast(`مجموع النسب هيبقى ${Math.round((others+pct)*100)/100}% — أكتر من 100%`);return false}
-    const rec={...(p||{id:uid()}),name,phone:$('#pt_ph').value.trim(),pct,since:$('#pt_s').value||'',capStart:n($('#pt_c').value),uid:$('#pt_u').value||''};
-    S.settings.partners=[...PTS().filter(x=>x.id!==rec.id),rec];save();toast('اتحفظ');render()})}
+    let uidv=$('#pt_u').value||'';
+    if(uidv==='__new'){const un=normD($('#pt_un').value).trim().toLowerCase(),pw=normD($('#pt_pw').value);if(!USER_RE.test(un)){toast('اسم المستخدم لازم حروف إنجليزي صغيرة أو أرقام');return false}if(S.users.some(x=>x.username===un)){toast('اسم المستخدم ده موجود');return false}if(pw.length<6){toast('كلمة السر 6 على الأقل');return false}
+      try{const perms=Object.fromEntries(PERMS.map(([k])=>[k,true]));const nu=await createUser({name,username:un,pw,role:'admin',clientId:'',perms});Object.assign(nu,{partner:true,nonEmp:true,phone:$('#pt_ph').value.trim(),perms});await saveUserDoc(nu).catch(()=>{});uidv=nu.id;toast('اتعمل حساب الشريك — ابعتله اسم المستخدم وكلمة السر')}catch(e){toast('معرفتش أعمل الحساب: '+(e?.message||e));return false}}
+    else if(uidv){const uu=S.users.find(x=>x.id===uidv);if(uu&&!uu.partner&&isOwnerU(ME)){uu.partner=true;uu.nonEmp=true;uu.role='admin';uu.perms=Object.fromEntries(PERMS.map(([k])=>[k,true]));await saveUserDoc(uu).catch(()=>{})}}
+    const rec={...(p||{id:uid()}),name,phone:$('#pt_ph').value.trim(),pct,since:$('#pt_s').value||'',capStart:n($('#pt_c').value),uid:uidv};
+    S.settings.partners=[...PTS().filter(x=>x.id!==rec.id),rec];save();toast('اتحفظ');render()});
+  $('#pt_u').addEventListener('change',e=>{$('#pt_nacc').hidden=e.target.value!=='__new'})}
 function ptDraw(id){const p=PTS().find(x=>x.id===id);if(!p)return;const P0=ptPeriod(),P={...P0,...plFor(P0.from,P0.to)};const r=ptShares(P).find(x=>x.p.id===id);if(!r)return;
   modal(`<h3>💵 صرف أرباح — ${esc(p.name)}</h3><div class="muted small">${P.label} — نصيبه ${money(r.share)}، اتصرفله ${money(r.paid)}</div><div class="grid g2" style="margin-top:8px">
    <label class="f">المبلغ<input id="pd_a" type="number" min="0" step="any" value="${n(r.left)}"></label><label class="f">التاريخ<input id="pd_d" type="date" value="${today()}"></label>
@@ -9337,6 +9344,54 @@ Object.assign(X9,{
   icoLink:t=>icoShowLink(t.dataset.id)
 });
 Object.assign(NEED9,{faEdit:'capital_move',faDel:'capital_move',icoCo:'ico_edit',icoCoDel:'ico_edit',icoNew:'ico_edit',icoPay:'ico_edit',icoLink:'ico_edit'});
+/* =====================================================================
+   تصفير وبداية جديدة (لصاحب الشركة بس) — بيمسح الحركات اللي يختارها
+   وبينزّل نسخة Excel + نسخة كاملة قبل المسح
+   ===================================================================== */
+const RS_CATS=[
+ ['money','💵 الخزينة','كل حركات الخزن والعهد وأذون الصرف — والأرصدة تبدأ من الرقم اللي تكتبه',true],
+ ['work','🔧 التقارير والطلبات والزيارات','تقارير الصيانة وطلبات العيادات وطلبات الموقع والكشوفات والتقييمات',true],
+ ['debts','🧾 الفواتير والعقود والآجل','فواتير البيع والمشتريات والتحصيلات وسداد الموردين والعقود والطلبات وعروض الأسعار والمرتجعات والإيجارات والتحويلات بين الشركات',true],
+ ['stock','📦 كميات المخزن','الأصناف وأسعارها بتفضل — الكميات بس بتبقى صفر، والقطع المكوّدة والجرد وأسطوانات الفريون والأجهزة بتتمسح',true],
+ ['capital','💼 رأس المال والأصول','إيداعات وسحوبات رأس المال وصرف الأرباح والأصول — الشركاء ونسبهم بيفضلوا',true],
+ ['hr','👥 الحضور والمرتبات والسلف','البصمة والمرتبات والسلف والإجازات والجزاءات والمكافآت',false]];
+const RS_COLS={work:['reports','requests','webreq','inspections','contractReqs','ratings'],debts:['partSales','sales','purchases','supplierPayments','payments','orders','quotes','plorders','contracts','rentals','returns','partReturns','frret'],stock:['units','stockcounts','freon','stockDevices'],capital:['capsnaps'],money:['vouchers','handovers','custody'],hr:['attendance','punches','payroll','payslips','salaries','hr','penalties','bonuses','comps']};
+function rsTreasuryKeep(x,cats){if(x.id==='cfg')return true;const isCap=x.cap||x.faId,isIco=x.kind==='ico'||x.icoRef;
+  if(isCap)return !cats.includes('capital');if(isIco)return !cats.includes('debts');if(x.kind==='payroll')return !cats.includes('hr')&&!cats.includes('money');return !cats.includes('money')}
+function rsCard(){if(!isOwnerU(ME)&&!isDev(ME))return '';return `<div class="panel" style="border:1px solid #f0c2c2"><div class="row between" style="flex-wrap:wrap;gap:8px"><div><b>🧹 تصفير وبداية جديدة</b><div class="muted small">لو اللي فات كان فترة تجريبية: صفّر الخزينة والتقارير والفواتير والكميات وابدأ من أول وجديد — العملاء والموظفين والأصناف بيفضلوا</div></div><button class="btn" style="color:var(--bad);border-color:var(--bad)" data-act="rsOpen">🧹 تصفير…</button></div></div>`}
+function rsOpen(){if(!isOwnerU(ME)&&!isDev(ME))return;const C=trCfg();
+  modal(`<h3>🧹 تصفير وبداية جديدة</h3><div class="muted small">اختار تصفّر إيه. قبل المسح السيستم هينزّلك نسخة Excel ونسخة كاملة بكل حاجة.</div>
+   <div class="grid" style="gap:6px;margin-top:8px">${RS_CATS.map(([k,l,d,on])=>`<label class="row" style="gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:8px 10px"><input type="checkbox" class="rs-c" value="${k}" ${on?'checked':''} style="width:auto;margin-top:4px"><span><b>${l}</b><div class="muted small">${d}</div></span></label>`).join('')}</div>
+   <div id="rs_money" class="panel" style="margin-top:8px"><b>رصيد البداية لكل خزينة</b> <span class="muted small">(الفلوس اللي معاك فعلاً النهارده)</span><div class="grid g2" style="margin-top:6px">${C.safes.map(s=>`<label class="f">${esc(s.name)}<input type="number" step="any" class="rs-op" data-id="${s.id}" value="0"></label>`).join('')}</div></div>
+   <details style="margin-top:8px"><summary class="small" style="color:var(--bad);cursor:pointer">مسح كل حاجة (زي ما السيستم اتسلم أول مرة)</summary><label class="row" style="gap:8px;margin-top:6px"><input type="checkbox" id="rs_all" style="width:auto"> <span><b style="color:var(--bad)">امسح كمان العملاء والأصناف والموردين</b><div class="muted small">حسابات الدخول والإعدادات بس اللي بتفضل</div></span></label></details>
+   <label class="f" style="margin-top:10px">علشان تأكد اكتب كلمة <b>صفّر</b><input id="rs_ok" autocomplete="off"></label>
+   <div class="banner bad small">⚠️ المسح نهائي من على السيستم وكل الأجهزة — النسخة اللي هتنزل هي اللي تقدر ترجعلها.</div>`,async()=>{
+    const cats=$$('.rs-c:checked').map(x=>x.value),all=$('#rs_all').checked;if(!cats.length&&!all){toast('اختار حاجة تصفّرها');return false}
+    if($('#rs_ok').value.trim().replace(/[ًٌٍَُِّْ]/g,'')!=='صفر'){toast('اكتب كلمة «صفّر» علشان تأكد');return false}
+    const ops={};$$('.rs-op').forEach(i=>ops[i.dataset.id]=n(i.value));
+    $('#mOk').disabled=true;await rsRun(all?[...new Set([...cats,...RS_CATS.map(c=>c[0])])]:cats,all,ops)});
+  const tg=()=>{$('#rs_money').hidden=!$$('.rs-c:checked').some(x=>x.value==='money')};$$('.rs-c').forEach(x=>x.addEventListener('change',tg));tg()}
+async function rsRun(cats,all,ops){
+  // 1) نسخة قبل المسح
+  try{const bk={at:new Date().toISOString(),company:S.settings.company||BRAND(),settings:S.settings};ALL_COLS.forEach(c=>{if(Array.isArray(S[c]))bk[c]=S[c]});download(new Blob([JSON.stringify(bk)],{type:'application/json'}),`نسخة-قبل-التصفير-${today()}.json`)}catch(e){}
+  try{await exportAllGo('','')}catch(e){}
+  // 2) المسح
+  const cols=new Set();cats.forEach(k=>(RS_COLS[k]||[]).forEach(c=>cols.add(c)));if(all)['clients','parts','suppliers','catalog','webcat','offers','pricelists','pricetiers'].forEach(c=>cols.add(c));
+  const gone={};const drop=(c,keep)=>{const L=S[c]||[];const out=L.filter(x=>!keep(x));if(out.length){gone[c]=(gone[c]||[]).concat(out.map(x=>x.id));S[c]=L.filter(keep)}};
+  cols.forEach(c=>drop(c,()=>false));
+  drop('treasury',x=>rsTreasuryKeep(x,cats));
+  if(cats.includes('money')){const d=(S.treasury||[]).find(x=>x.id==='cfg');const safes=trCfg().safes.map(s=>({...s,opening:n(ops[s.id])}));if(d){d.safes=safes;d.start=today()}else S.treasury.push({id:'cfg',auto:true,start:today(),cats:trCfg().cats,safes})}
+  if(cats.includes('stock')&&!all)(S.parts||[]).forEach(p=>{p.qty=0});
+  if(cats.includes('capital')){S.settings.fixedAssets=[];S.settings.partners=(S.settings.partners||[]).map(p=>({...p,capStart:0}))}
+  if(cats.includes('debts'))S.settings.linkedCos=S.settings.linkedCos||[];
+  // 3) مسح من السيرفر مباشرة (حتى اللي مالوش صلاحية حذف عادية)
+  let fail=0;
+  if(ONLINE&&FB){for(const [c,ids] of Object.entries(gone)){for(let i=0;i<ids.length;i+=400){const b=FB.db.batch();ids.slice(i,i+400).forEach(id=>{b.delete(FB.db.collection(c).doc(id));try{dsTomb(b,c,id)}catch(e){}if(SYNCED[c])SYNCED[c].delete(id)});try{await b.commit()}catch(e){fail+=ids.slice(i,i+400).length}}}
+    try{dsBump()}catch(e){}}
+  save();closeModal(true);
+  const tot=Object.values(gone).reduce((a,x)=>a+x.length,0);
+  toast(fail?`اتمسح ${tot-fail} — وفيه ${fail} ماتمسحوش (صلاحيات) — كلّم Beam Care`:`✅ اتصفّر — اتمسح ${tot} سجل، والنسخة نزلت على جهازك`);go('home')}
+Object.assign(X9,{rsOpen:()=>rsOpen()});
 /* =====================================================================
    قراءة شاشة الجهاز بالصورة + متابعة القراءات + تنبيهات الجهاز
    ===================================================================== */
@@ -9875,6 +9930,7 @@ Object.assign(X9,{wrBig:()=>wrBig(),wrCopy:async()=>{try{await navigator.clipboa
 
 /* ---------- رقم الإصدار وإيه الجديد ---------- */
 const RELEASES=[
+ ['3.13.0','2026-12-20',['🧹 تصفير وبداية جديدة من الإعدادات (لصاحب الشركة): تختار تصفّر الخزينة أو التقارير أو الفواتير أو الكميات أو رأس المال — وبينزّل نسخة قبل المسح','🤝 تعمل حساب دخول للشريك من صفحة الشركاء على طول (بكل الصلاحيات)']],
  ['3.12.0','2026-12-20',['🪑 الأصول في رأس المال: مكاتب وتكييفات وكراسي بعددها وتكلفتها — الشركة اشترتها أو جايبها شريك (بتتحسب على رأس ماله)','🔁 تحويلات بين الشركات: تحوّل بضاعة أو فلوس لشركة تانية بتستخدم السيستم، وتبعتلها لينك تستلم بيه، والمديونية بتتسجل عند الاتنين']],
  ['3.11.0','2026-12-20',['🤝 الشركاء وتوزيع الأرباح: نسبة ورأس مال كل شريك، ونصيب كل واحد من صافي الربح كل ربع سنة، وصرف الأرباح من الخزينة — و«شريك في الشركة» وإنت بتضيف مستخدم بياخد كل الصلاحيات']],
  ['3.10.1','2026-12-19',['📷 التقارير الورقية: «صوّر دلوقتي» بالكاميرا (الموبايل أو كاميرا اللاب) أو «اختار من الصور»']],

@@ -60,7 +60,7 @@ async function pmBgLoad(){const th=document.documentElement.dataset.theme||'';co
   if(!d){const x=await fetch(U+'bg_'+best.bg).then(r=>r.ok?r.json():null);d=x?.fields?.d?.stringValue||'';try{Object.keys(localStorage).filter(z=>z.startsWith('pm-bg-')).forEach(z=>localStorage.removeItem(z));if(d)localStorage.setItem(k,d)}catch(e){}}
   if(d){document.documentElement.style.setProperty('--gbg','url("'+d+'")');document.documentElement.style.setProperty('--gblur','1px')}
  }catch(e){console.warn('bg',e)}}
-const PM_SBC={office:['#FDBA74','#EA580C'],home:['#FF9A4D','#F25C1F'],requests:['#FF7F95','#E11D48'],webreq:['#60A5FA','#2563EB'],reports:['#CB8CFF','#9333EA'],clients:['#3EE0C8','#0E9F96'],contracts:['#818CF8','#3730A3'],stock:['#FCC943','#D97706'],psales:['#5EE38E','#16A34A'],orders:['#FDBA74','#C2410C'],freon:['#67E8F9','#0891B2'],offers:['#FDA4AF','#E11D48'],quotes:['#F0ABFC','#A21CAF'],pricelists:['#FCD34D','#B45309'],devices:['#38BDF8','#1D4ED8'],suppliers:['#A3E635','#4D7C0F'],ar:['#FB923C','#C2410C'],accounts:['#34D399','#047857'],capital:['#FBBF24','#92400E'],partners:['#86EFAC','#15803D'],ico:['#A5B4FC','#4338CA'],treasury:['#5EE38E','#15803D'],weekly:['#C4B5FD','#6D28D9'],custody:['#F9A8D4','#BE185D'],hr:['#2DD4BF','#0F766E'],meetings:['#93C5FD','#1E40AF'],perf:['#FDE047','#CA8A04'],tests:['#A5B4FC','#4338CA'],policy:['#CBD5E1','#475569'],emps:['#8F99FF','#4F46E5'],analytics:['#E879F9','#86198F'],ledger:['#6EE7B7','#065F46'],audit:['#94A3B8','#475569'],archive:['#D6D3D1','#57534E'],payroll:['#86EFAC','#166534'],users:['#7DD3FC','#0369A1'],mysub:['#F6C27C','#DE8B3C'],settings:['#B0B6C0','#5B6270'],webreqcfg:['#60A5FA','#1D4ED8'],me:['#7DD3FC','#0369A1'],import:['#86EFAC','#15803D']};
+const PM_SBC={office:['#FDBA74','#EA580C'],home:['#FF9A4D','#F25C1F'],requests:['#FF7F95','#E11D48'],webreq:['#60A5FA','#2563EB'],reports:['#CB8CFF','#9333EA'],clients:['#3EE0C8','#0E9F96'],contracts:['#818CF8','#3730A3'],stock:['#FCC943','#D97706'],psales:['#5EE38E','#16A34A'],orders:['#FDBA74','#C2410C'],freon:['#67E8F9','#0891B2'],offers:['#FDA4AF','#E11D48'],quotes:['#F0ABFC','#A21CAF'],pricelists:['#FCD34D','#B45309'],devices:['#38BDF8','#1D4ED8'],suppliers:['#A3E635','#4D7C0F'],ar:['#FB923C','#C2410C'],accounts:['#34D399','#047857'],capital:['#FBBF24','#92400E'],partners:['#86EFAC','#15803D'],ico:['#A5B4FC','#4338CA'],treasury:['#5EE38E','#15803D'],weekly:['#C4B5FD','#6D28D9'],custody:['#F9A8D4','#BE185D'],hr:['#2DD4BF','#0F766E'],meetings:['#93C5FD','#1E40AF'],perf:['#FDE047','#CA8A04'],tests:['#A5B4FC','#4338CA'],kb:['#FDE68A','#B45309'],policy:['#CBD5E1','#475569'],emps:['#8F99FF','#4F46E5'],analytics:['#E879F9','#86198F'],ledger:['#6EE7B7','#065F46'],audit:['#94A3B8','#475569'],archive:['#D6D3D1','#57534E'],payroll:['#86EFAC','#166534'],users:['#7DD3FC','#0369A1'],mysub:['#F6C27C','#DE8B3C'],settings:['#B0B6C0','#5B6270'],webreqcfg:['#60A5FA','#1D4ED8'],me:['#7DD3FC','#0369A1'],import:['#86EFAC','#15803D']};
 const PM_SB_CSS=Object.entries(PM_SBC).map(([k,c])=>`[data-go="${k}"]{--t1:${c[0]};--t2:${c[1]}}`).join('')+`
 .sb-tg,#sbTip,.sb-panel{display:none}
 html body.sbx:not(.sb-neon) .tabs .tab svg{width:38px!important;height:38px!important;padding:8.5px!important;border-radius:12px!important;background:linear-gradient(160deg,var(--t1,#B0B6C0),var(--t2,#5B6270))!important;stroke:#fff!important;fill:none!important;stroke-width:2!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 4px 10px rgba(0,0,0,.18)!important;flex:none;transition:transform .18s cubic-bezier(.3,1.4,.5,1),box-shadow .18s}
@@ -867,6 +867,9 @@ const PERMS=[
  ['extra_pay','حساب أيام السفر والشغل في الإجازات وإضافة بدلات على المرتب','المرتبات'],
  ['loans','الموافقة على السلف ومتابعتها','المرتبات'],
  ['tests','عمل اختبارات للمهندسين وتصحيحها','الموظفين'],
+ ['kb_view','📚 مكتبة الصيانة: يقرا ويتعلم','الشغل'],
+ ['kb_add','📚 مكتبة الصيانة: يضيف قطع وأعطال ودروس (بتستنى المراجعة)','الشغل'],
+ ['kb_review','📚 مكتبة الصيانة: يراجع ويعتمد ويعدّل كل حاجة (بيدّيه كمان تعديل لوايح الشركة)','الشغل'],
  ['home_money','يشوف أرقام الفلوس في الرئيسية (مبيعات الشهر، الآجل، تحصيلاته)','الإدارة'],
  ['req_delete','حذف أي طلب أو إذن أو تكليف من السيستم نهائياً','الإدارة'],
  ['policy_edit','كتابة وتعديل سياسة العمل في الشركة','الإدارة'],
@@ -893,7 +896,7 @@ const PERMS=[
  ['stock_count_approve','اعتماد الجرد وتطبيق الفروقات على كميات المخزن','المخزن']
 ];
 const ROLE_PERMS={
- engineer:{inspections:1,reports_write:1,clients:1,stock:1,client_parts:1,place_loc:1},
+ engineer:{kb_view:1,inspections:1,reports_write:1,clients:1,stock:1,client_parts:1,place_loc:1},
  accountant:{vouchers:1,treasury:1,treasury_view:1,home_money:1,client_pay:1,reports_all:1,clients:1,contracts:1,stock:1,stock_costs:1,part_sales:1,returns:1,devices:1,suppliers:1,ar:1,accounts:1,custody:1},
  staff:{},
  manager:{},
@@ -912,9 +915,9 @@ function permsOf(u){if(!u)return{};if(u.owner||(u.role==='admin'&&!u.perms))retu
 /* نشاط الشركة (من لوحة Beam Care): both | maint | cons — الجزء المقفول بيختفي خالص، والبيانات ما بتتمسحش */
 const ACTV=()=>{try{const x=S&&S.sub;return (x&&x.act)||'both'}catch(e){return 'both'}};
 const ACT_OFF_GROUPS={maint:['المستهلكات'],cons:['الشغل']};
-const ACT_OFF_PERMS={maint:['cons_sales','offers','quotes','pricelists','price_tiers','shop_clients','orders_manage','orders_work'],cons:['contracts','contract_grace','requests','reports_write','reports_all','inspections','prices_edit','devices','client_parts','ext_repair']};
-const ACT_OFF_TABS={maint:['orders','freon','offers','quotes','pricelists','plord','quote'],cons:['requests','webreq','webreqcfg','reports','contracts','new','insp','inspf','inspv','view','devices','paper']};
-const ACT_OFF_MODS={maint:['freon','quotes','pricelists','pricetiers'],cons:['contracts','devscan','devices']};
+const ACT_OFF_PERMS={maint:['cons_sales','offers','quotes','pricelists','price_tiers','shop_clients','orders_manage','orders_work'],cons:['contracts','contract_grace','requests','reports_write','reports_all','inspections','prices_edit','devices','client_parts','ext_repair','kb_view','kb_add','kb_review']};
+const ACT_OFF_TABS={maint:['orders','freon','offers','quotes','pricelists','plord','quote'],cons:['requests','webreq','webreqcfg','reports','contracts','new','insp','inspf','inspv','view','devices','paper','kb']};
+const ACT_OFF_MODS={maint:['freon','quotes','pricelists','pricetiers'],cons:['contracts','devscan','devices','kb']};
 const ACT_OFF_CP={maint:['shop'],cons:['req','contract','reports','warranty','rate']};
 let _PERM_G=null;
 function actPermOk(p){const a=ACTV();if(a==='both')return true;if(a==='maint'&&String(p).startsWith('freon'))return false;if((ACT_OFF_PERMS[a]||[]).includes(p))return false;if(p==='place_loc')return true;
@@ -1138,6 +1141,7 @@ const TABS=[
  ['meetings','الاجتماعات',()=>can('meetings')||myMeetings().length>0],
  ['perf','الأداء والتقييم',()=>can('evals')||(isStaff()&&seeRes()&&!isNonEmp(ME))],
  ['tests','الاختبارات',()=>can('tests')||myTests().length>0],
+ ['kb','مكتبة الصيانة',()=>can('kb_view')],
  ['policy','سياسة العمل',()=>isStaff()],
  ['emps','ملفات الموظفين',()=>can('emp_files')],
  ['analytics','التحليلات',()=>can('analytics'),'التقارير والتحليل'],
@@ -1183,6 +1187,7 @@ const ICONS={
  weekly:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
  freon:'<rect x="7" y="6" width="10" height="15" rx="4"/><path d="M10 6V3h4v3M10 11h4"/>',
  policy:'<path d="M5 4h10l4 4v12H5z"/><path d="M15 4v4h4M8 12h8M8 16h6"/><path d="M8 8h4"/>',
+ kb:'<path d="M4 19V5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2zM4 19a2 2 0 0 0 2 2h12"/><path d="M9 7h6M9 11h4"/>',
  tests:'<path d="M9 3h6v3H9z"/><path d="M7 5H5v16h14V5h-2"/><path d="m9 13 2 2 4-4"/>',
  emps:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M5.5 16.5c.6-1.8 2-2.7 3.5-2.7s2.9.9 3.5 2.7M14 10h4M14 13h4"/>',
  payroll:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 12h.01M18 12h.01"/>',
@@ -1238,6 +1243,7 @@ function render(){try{deptsApply()}catch(e){}try{invNoTick()}catch(e){}if(PM_DEM
   if(location.hash==='#dev-archive'){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}if(isDev(ME)){VIEW='archive';PARAM=null}}
   if(!allowed(VIEW,PARAM))VIEW='home';
   if(ICO_IN&&ME&&!ICO_OPEN&&!PM_DEMO)setTimeout(icoIncoming,600);
+  {const dk=VIEW+'|'+PARAM;if(typeof DR_VIEWS!=='undefined'){if(DR_VIEWS.includes(VIEW)){if(DR_LAST!==dk){DR_LAST=dk;setTimeout(drOffer,120)}}else{DR_LAST='';if(typeof VREC!=='undefined'&&VREC)vStop()}}}
   if(ME&&isOwnerU(ME)&&!BOSS_MIG&&(S.users||[]).length>1){BOSS_MIG=1;setTimeout(bossMig,1200)}
   const badge={requests:can('requests')?S.requests.filter(r=>r.status==='new').length:0,hr:can('hr')?(S.hr||[]).filter(x=>x.status==='pending'&&x.uid!==ME.id).length:0,custody:can('custody')?(S.custody||[]).filter(x=>x.kind==='expense'&&x.status==='pending'&&x.uid!==ME.id).length:0,orders:(S.orders||[]).filter(o=>can('orders_manage')?o.status==='new':o.assignedTo===ME.id&&['assigned','preparing','out'].includes(o.status)).length};
   badge.requests+=can('requests')&&wrAllowed()?(S.webreq||[]).filter(x=>(x.status||'new')==='new').length:0;badge.hr=approvalItems().filter(a=>a.t!=='voucher'&&a.t!=='suppay').length;badge.treasury=can('treasury')?(S.vouchers||[]).filter(x=>x.status==='approved').length+approvalItems().filter(a=>a.t==='voucher'||a.t==='suppay').length:0;badge.custody=(can('custody')?(S.custody||[]).filter(x=>x.kind==='expense'&&x.status==='pending').length:0)+HOS().filter(h=>h.status==='pending'&&h.to===ME.id).length;
@@ -1246,7 +1252,7 @@ function render(){try{deptsApply()}catch(e){}try{invNoTick()}catch(e){}if(PM_DEM
     +verTag();try{pmSbAfter()}catch(e){}
   document.body.classList.remove('nonav');setTimeout(()=>{try{const a=document.querySelector('#tabs .tab.on');const t=$('#tabs');if(a&&t&&t.scrollWidth>t.clientWidth+4){const r=a.getBoundingClientRect(),q=t.getBoundingClientRect();if(r.left<q.left||r.right>q.right)t.scrollLeft+=(r.left+r.width/2)-(q.left+q.width/2)}}catch(e){}},30);
   const banner=(PM_DEMO?`<div class="banner info row between no-print" style="gap:10px;flex-wrap:wrap"><span>🧪 <b>دي نسخة تجربة من Beam Care Maintenance</b> — البيانات وهمية ومحفوظة على جهازك بس. جرّب براحتك.${PM_TRIAL_END?` <b>${PM_TRIAL_PLAN?.n?`باكدج ${esc(PM_TRIAL_PLAN.n)} · `:''}فاضل ${Math.max(0,Math.ceil((PM_TRIAL_END-Date.now())/864e5))} يوم على التجربة.</b>`:''}</span><span class="row" style="gap:6px">${PM_DEMO_WA?`<a class="btn sm pri" target="_blank" rel="noopener" href="https://wa.me/${PM_DEMO_WA}?text=${encodeURIComponent('أهلاً، جربت نسخة التجربة من Beam Care Maintenance وعايز أعرف تفاصيل الاشتراك')}">💬 عايز أشترك</a>`:''}<button class="btn sm" data-act="demoReset">ابدأ التجربة من جديد</button></span></div>`:'')+(S.demo&&isAdmin()&&!PM_DEMO?`<div class="banner row between no-print"><span>دي بيانات تجريبية. فيه مهندس (karim)، ومحاسب (amr)، ومدير المستهلكات (nader)، ومندوب توصيل (sayed)، وعيادة (skinline) — كلهم بكلمة سر 123456 علشان تجرب شاشاتهم.</span><button class="btn sm" data-act="clearDemo">امسح البيانات التجريبية وابدأ</button></div>`:PM_DEMO&&isAdmin()?`<div class="banner row between no-print"><span>تقدر تدخل بحسابات تانية علشان تشوف كل شاشة: مهندس (karim)، محاسب (amr)، مستهلكات (nader)، مندوب (sayed)، عيادة (skinline) — كلهم بكلمة سر 123456، والمدير admin بكلمة سر 123456.</span></div>`:'');
-  const V={ico:viewIco,partners:viewPartners,paper:viewPaper,officeplan:viewOfficePlan,office:viewOffice,import:viewImport,me:viewMe,webreqcfg:viewWebReqCfg,webreq:viewWebReq,mysub:viewMySub,devices:viewDevices,dev:()=>viewDev(PARAM),sdev:()=>viewSdev(PARAM),suppliers:viewSuppliers,supplier:()=>viewSupplier(PARAM),home:viewHome,requests:viewRequests,new:()=>viewForm(null),edit:()=>viewForm(PARAM),reports:viewReports,view:()=>viewReport(PARAM),clients:viewClients,client:()=>viewClient(PARAM),contracts:viewContracts,stock:viewStock,psales:viewPartSales,psale:()=>viewPartSale(PARAM),ar:viewAR,accounts:viewAccounts,capital:viewCapital,custody:viewCustody,cust:()=>viewCustodyOf(PARAM),hr:viewHR2,devh:()=>viewDevHistory(PARAM),orders:viewOrders,perf:viewPerf,perfu:()=>viewPerfUser(PARAM),tests:viewTests,test:()=>viewTakeTest(PARAM),tgrade:()=>viewGrade(PARAM),emps:viewEmps,payroll:viewPayroll,offers:viewOffers,pricelists:viewPricelists,plord:()=>viewPlOrder(PARAM),quotes:viewQuotes,quote:()=>viewQuote(PARAM),meetings:viewMeetings,policy:()=>viewPolicy(),branch:()=>viewBranch(PARAM),insp:()=>viewInsp(),inspf:()=>viewInspForm(PARAM),inspv:()=>viewInspView(PARAM),treasury:()=>viewTreasury(),freon:()=>frStrip(can('stock')?`<div class="row between"><h2>المخزن</h2>${stockTabs()}</div>`+viewFreon():viewFreon()),weekly:()=>viewWeekly(),analytics:()=>viewAnalytics(),ledger:()=>viewLedger(),audit:()=>viewAudit(),archive:()=>viewArchive(),empf:()=>viewEmpFile(PARAM),users:viewUsers,settings:()=>(can('nav_order')?navOrderPanel():'')+(can('settings')?viewSettings():'')};
+  const V={kb:viewKb,ico:viewIco,partners:viewPartners,paper:viewPaper,officeplan:viewOfficePlan,office:viewOffice,import:viewImport,me:viewMe,webreqcfg:viewWebReqCfg,webreq:viewWebReq,mysub:viewMySub,devices:viewDevices,dev:()=>viewDev(PARAM),sdev:()=>viewSdev(PARAM),suppliers:viewSuppliers,supplier:()=>viewSupplier(PARAM),home:viewHome,requests:viewRequests,new:()=>viewForm(null),edit:()=>viewForm(PARAM),reports:viewReports,view:()=>viewReport(PARAM),clients:viewClients,client:()=>viewClient(PARAM),contracts:viewContracts,stock:viewStock,psales:viewPartSales,psale:()=>viewPartSale(PARAM),ar:viewAR,accounts:viewAccounts,capital:viewCapital,custody:viewCustody,cust:()=>viewCustodyOf(PARAM),hr:viewHR2,devh:()=>viewDevHistory(PARAM),orders:viewOrders,perf:viewPerf,perfu:()=>viewPerfUser(PARAM),tests:viewTests,test:()=>viewTakeTest(PARAM),tgrade:()=>viewGrade(PARAM),emps:viewEmps,payroll:viewPayroll,offers:viewOffers,pricelists:viewPricelists,plord:()=>viewPlOrder(PARAM),quotes:viewQuotes,quote:()=>viewQuote(PARAM),meetings:viewMeetings,policy:()=>viewPolicy(),branch:()=>viewBranch(PARAM),insp:()=>viewInsp(),inspf:()=>viewInspForm(PARAM),inspv:()=>viewInspView(PARAM),treasury:()=>viewTreasury(),freon:()=>frStrip(can('stock')?`<div class="row between"><h2>المخزن</h2>${stockTabs()}</div>`+viewFreon():viewFreon()),weekly:()=>viewWeekly(),analytics:()=>viewAnalytics(),ledger:()=>viewLedger(),audit:()=>viewAudit(),archive:()=>viewArchive(),empf:()=>viewEmpFile(PARAM),users:viewUsers,settings:()=>(can('nav_order')?navOrderPanel():'')+(can('settings')?viewSettings():'')};
   m.innerHTML=topBar3d()+subBanner()+banner+hubBar(VIEW)+(V[VIEW]||viewHome)();
   if($('#ntM'))$('#ntM').innerHTML=notesPanel();
   if(VIEW==='new'||VIEW==='edit')initForm();
@@ -1888,7 +1894,9 @@ function viewReport(id){
   const oldU=(S.units||[]).filter(u=>u.srcReportId===r.id);
   const rets=retsOf('report',r.id);
   const just=JUST_SAVED===r.id;JUST_SAVED=null;if(just&&!r.sentAt&&S.settings.autoWa!==false)setTimeout(()=>sendReport(r.id),250);
+  const kbf=kbFaultFor([r.complaint,r.done].join(' '));
   return `
+  ${kbf?`<div class="banner info no-print row between" style="flex-wrap:wrap;gap:8px"><span>📚 العطل ده ليه شرح في مكتبة الصيانة: <b>${esc(kbf.title)}</b></span><button class="btn sm" data-act="kbGo" data-id="${kbf.id}">شوف طريقة الحل</button></div>`:''}
   ${just&&!r.sentAt?`<div class="done-card no-print"><b>اتحفظ التقرير ✓</b><div class="row between"><span>${S.settings.autoWa!==false?'بيتفتح الواتساب علشان تبعته للعميل — لو ما اتفتحش دوس هنا. وهيظهرله كمان في حسابه على السيستم.':'ابعته للعميل دلوقتي على الواتساب، وهيظهرله كمان في حسابه على السيستم.'}</span><button class="btn pri" data-act="sendRep" data-id="${r.id}">📤 ابعت للعميل</button></div></div>`:''}
   ${r.billTo&&!isClinic()?`<div class="banner info no-print">💼 حساب التقرير ده على <b>${esc(billToOf(r).name)}</b> (${r.billTo.type==='sup'?'مورد':'مهندس من بره'}) — الإجمالي <b class="num">${money(totOf('report',r))}</b>${bal>0.009?` · الباقي عليه <b class="num">${money(bal)}</b>`:' · خالص'}. الأسعار مش بتظهر في التقرير اللي بيتبعت للعيادة.</div>`:''}
   <div class="row between no-print"><h2>تقرير #${pad(r.no)} <span class="muted" style="font-size:1rem">${esc(c?.name||'')}${r.branch?' — '+esc(r.branch):''}</span></h2>
@@ -4241,6 +4249,7 @@ function openUserModal(id,role='engineer',clientId=''){
     const name=$('#us_name').value.trim(),un=normD($('#us_user').value).trim().toLowerCase(),pw=normD($('#us_pass')?.value||'');
     const cid=$('#us_client')?.value||'';const isPt=!isCl&&!isOw&&!!$('#us_pt')?.checked;const isBoss=isPt||(!isCl&&!isOw&&!!$('#us_ne')?.checked);const role2=isBoss?'admin':usRoleV(r);const dept=$('#us_dept')?.value||'';
     const perms=!isCl&&!isOw?(isBoss?undefined:Object.fromEntries(PERMS.map(([k])=>[k,actPermOk(k)?!!$(`#permBox .pm[value="${k}"]`)?.checked:!!(u&&permsOf(u)[k])]))):undefined;
+    if(perms&&perms.kb_review)perms.policy_edit=true;
     const ptLink=uu=>{if(!isPt||!uu)return;const L=PTS();if(!L.some(x=>x.uid===uu.id)){const byName=L.find(x=>!x.uid&&x.name===uu.name);S.settings.partners=byName?L.map(x=>x===byName?{...x,uid:uu.id}:x):[...L,{id:uid(),name:uu.name,phone:uu.phone||'',pct:0,since:today(),capStart:0,uid:uu.id}];save()}};
     if(isCl&&!cid){toast('اختار العيادة');return false}
     const extra=!isCl&&!isOw?{...(document.querySelector('[name=us_sc]')?{scope:document.querySelector('[name=us_sc]:checked')?.value||'all',scopeDepts:$$('.us-scd:checked').map(x=>x.value)}:{}),...jtGet(),phone:$('#us_ph').value.trim(),dept,managerId:$('#us_mgr')?.value||'',nonEmp:isPt||($('#us_ne')?$('#us_ne').checked:!!u?.nonEmp),...($('#us_pt')?{partner:isPt}:{}),...($('#us_th')?{theme:$('#us_th').value}:{}),...($('#us_lay')?{layout:$('#us_lay').value}:{}),hideResults:$('#us_hr')?!$('#us_hr').checked:!!u?.hideResults}:{};
@@ -4721,6 +4730,15 @@ function viewMyTests(sub){
   return `${sub?'<h3>اختباراتي أنا</h3>':'<h2>الاختبارات</h2>'}<div class="panel">${L.length?L.map(t=>{const a=ansOf(t.id,ME.id);const late=t.due&&t.due<today();return `<div class="row between" style="padding:10px 0;border-bottom:1px solid var(--line)"><span><b>${esc(t.title)}</b> <span class="muted small">${(t.questions||[]).length} سؤال${t.due?' · آخر ميعاد '+fd(t.due):''}</span>${t.desc?`<div class="small muted">${esc(t.desc)}</div>`:''}</span>
    ${!a?(late?'<span class="pill p-bad">الميعاد فات</span>':`<button class="btn sm pri" data-go="test" data-p="${t.id}">ابدأ الاختبار</button>`):a.status==='graded'?`<span class="row"><span class="pill ${a.pct>=50?'p-ok':'p-bad'}">النتيجة ${pctTxt(a)} (${n(a.score)} من ${n(a.max)})</span><button class="btn sm" data-go="test" data-p="${t.id}">التفاصيل</button></span>`:'<span class="pill p-warn">اتسلّم — مستني التصحيح</span>'}</div>`}).join(''):'<div class="empty">مفيش اختبارات ليك دلوقتي</div>'}</div>`;
 }
+/* ترتيب مختلف للأسئلة (والاختيارات) لكل مهندس — ثابت للمهندس نفسه، ومختلف عن زمايله */
+const tHash=str=>{let h=2166136261;for(const ch of String(str)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return h>>>0};
+function tShuf(arr,seed){const a=arr.slice();let x=seed||1;const rnd=()=>{x^=x<<13;x>>>=0;x^=x>>>17;x^=x<<5;x>>>=0;return x/4294967296};for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const tTargets=t=>(Array.isArray(t.to)?t.to.slice():EMPS().filter(u=>u.role==='engineer').map(u=>u.id)).sort();
+function tOrder(t,uid){const qs=t.questions||[];if(t.shuffle===false||qs.length<2)return qs;const base=tShuf(qs,tHash(t.id));const L=tTargets(t);let i=L.indexOf(uid);if(i<0)i=tHash(uid)%Math.max(1,L.length);
+  const k=Math.max(1,L.length),off=Math.round(i*base.length/k)%base.length;const rot=base.slice(off).concat(base.slice(0,off));
+  // نفس الأسئلة بترتيب تاني جوّه كل مجموعة علشان ما يبقاش مجرد إزاحة
+  return i%2?[rot[0],...tShuf(rot.slice(1),tHash(t.id+uid))]:rot}
+const tOpts=(t,uid,q)=>{const ix=(q.options||[]).map((_,j)=>j);return t.shuffleOpts===false?ix:tShuf(ix,tHash(t.id+'|'+uid+'|'+q.id))};
 function viewTakeTest(tid){
   const t=(S.tests||[]).find(x=>x.id===tid);if(!t)return '<div class="empty">الاختبار مش موجود</div>';
   const a=ansOf(tid,ME.id);
@@ -4729,14 +4747,14 @@ function viewTakeTest(tid){
     <div class="panel">${qs.map((q,i)=>{const v=(a.answers||{})[q.id];const m=(a.marks||{})[q.id];return `<div style="padding:10px 0;border-bottom:1px solid var(--line);display:grid;gap:4px"><b>${i+1}. ${esc(q.text)}</b><div class="small">إجابتك: ${q.type==='mcq'?esc((q.options||[])[v]??'—'):esc(v||'—')}</div>${a.status==='graded'?(m?'<span class="pill p-ok" style="justify-self:start">صح ✓</span>':'<span class="pill p-bad" style="justify-self:start">غلط ✗</span>'):''}</div>`}).join('')}${a.note?`<div class="small" style="margin-top:8px">ملاحظة المصحح: ${esc(a.note)}</div>`:''}</div>`}
   if(!myTests().some(x=>x.id===tid))return '<div class="empty">الاختبار ده مش ليك</div>';
   return `<div class="row between"><h2>${esc(t.title)}</h2><button class="btn" data-go="tests">رجوع</button></div>${t.desc?`<div class="muted">${esc(t.desc)}</div>`:''}
-  <form id="takeF" class="grid">${(t.questions||[]).map((q,i)=>`<div class="panel grid" style="gap:8px"><b>${i+1}. ${esc(q.text)} <span class="muted small">(${n(q.points||1)} درجة)</span></b>${q.type==='mcq'?(q.options||[]).map((o,j)=>`<label class="row" style="gap:8px;flex-wrap:nowrap"><input type="radio" name="q_${q.id}" value="${j}" style="width:auto"> ${esc(o)}</label>`).join(''):`<textarea name="q_${q.id}" style="min-height:80px" placeholder="اكتب إجابتك"></textarea>`}</div>`).join('')}
+  <form id="takeF" class="grid">${tOrder(t,ME.id).map((q,i)=>`<div class="panel grid" style="gap:8px"><b>${i+1}. ${esc(q.text)} <span class="muted small">(${n(q.points||1)} درجة)</span></b>${q.type==='mcq'?tOpts(t,ME.id,q).map(j=>`<label class="row" style="gap:8px;flex-wrap:nowrap"><input type="radio" name="q_${q.id}" value="${j}" style="width:auto"> ${esc((q.options||[])[j])}</label>`).join(''):`<textarea name="q_${q.id}" style="min-height:80px" placeholder="اكتب إجابتك"></textarea>`}</div>`).join('')}
   <div class="row" style="justify-content:flex-end"><button class="btn pri big" type="submit">تسليم الإجابات</button></div></form>`;
 }
 function bindTakeTest(tid){
   const f=$('#takeF');if(!f)return;const t=(S.tests||[]).find(x=>x.id===tid);
   f.onsubmit=e=>{e.preventDefault();const answers={};let empty=0;(t.questions||[]).forEach(q=>{if(q.type==='mcq'){const c=f.querySelector(`input[name="q_${q.id}"]:checked`);answers[q.id]=c?+c.value:null;if(!c)empty++}else{const v=f.querySelector(`[name="q_${q.id}"]`).value.trim();answers[q.id]=v;if(!v)empty++}});
     confirmBox(empty?`فيه ${empty} سؤال من غير إجابة. تسلّم كده؟`:'تسليم الإجابات؟ مش هتقدر تعدّل بعد كده.',()=>{
-      const a={id:uid(),testId:tid,uid:ME.id,name:pubName(),answers,submittedAt:new Date().toISOString(),status:'submitted'};
+      const a={id:uid(),testId:tid,uid:ME.id,name:pubName(),answers,order:tOrder(t,ME.id).map(q=>q.id),submittedAt:new Date().toISOString(),status:'submitted'};
       S.testAnswers.push(a);notify(['perm:tests'],'إجابات اختبار مستنية التصحيح',`${pubName()} — ${t.title}`,'tgrade',a.id);save();toast('اتسلّمت الإجابات ✓');go('tests');
     })};
 }
@@ -4754,6 +4772,8 @@ function openTestModal(id){
    <label class="f">لمين<select id="ts_to"><option value="all_eng" ${t.to==='all_eng'?'selected':''}>كل مهندسين الصيانة</option><option value="pick" ${t.to!=='all_eng'?'selected':''}>مهندسين معينين</option></select></label>
    <label class="f">آخر ميعاد للإجابة (اختياري)<input type="date" id="ts_due" value="${t.due||''}"></label>
    <div class="span2 row" id="ts_pick" ${t.to==='all_eng'?'hidden':''}>${engs.map(u=>`<label class="chipc"><input type="checkbox" value="${u.id}" ${Array.isArray(t.to)&&t.to.includes(u.id)?'checked':''}><span>${esc(u.name)}</span></label>`).join('')}</div>
+   <label class="toggle span2 ${t.shuffle!==false?'on':''}"><input type="checkbox" id="ts_sh" ${t.shuffle!==false?'checked':''} onchange="this.closest('.toggle').classList.toggle('on',this.checked)"><span>🔀 ترتيب الأسئلة مختلف لكل مهندس <span class="muted small">— نفس الأسئلة، بس السؤال الأول عند كل واحد غير التاني</span></span></label>
+   <label class="toggle span2 ${t.shuffleOpts!==false?'on':''}"><input type="checkbox" id="ts_sho" ${t.shuffleOpts!==false?'checked':''} onchange="this.closest('.toggle').classList.toggle('on',this.checked)"><span>🔀 ترتيب الاختيارات كمان مختلف لكل مهندس</span></label>
    ${id?`<label class="toggle span2 ${t.active!==false?'on':''}"><input type="checkbox" id="ts_act" ${t.active!==false?'checked':''} onchange="this.closest('.toggle').classList.toggle('on',this.checked)"><span>الاختبار مفتوح للمهندسين</span></label>`:''}</div>
    <div class="sec-title">الأسئلة</div><div id="qRows" class="grid" style="gap:8px">${(t.questions.length?t.questions:[undefined]).map(q=>qRow(q)).join('')}</div>
    <div><button type="button" class="btn sm" id="addQ">+ سؤال</button></div>
@@ -4764,7 +4784,7 @@ function openTestModal(id){
     if(!qs.length){toast('اكتب سؤال واحد على الأقل');return false}
     if(qs.some(q=>q.type==='mcq'&&q.options.length<2)){toast('سؤال الاختيارات محتاج اختيارين على الأقل');return false}
     const to=$('#ts_to').value==='all_eng'?'all_eng':$$('#ts_pick input:checked').map(x=>x.value);if(Array.isArray(to)&&!to.length){toast('اختار المهندسين');return false}
-    const d={title,desc:$('#ts_d').value.trim(),to,due:$('#ts_due').value,questions:qs,active:$('#ts_act')?$('#ts_act').checked:true};
+    const d={title,desc:$('#ts_d').value.trim(),to,due:$('#ts_due').value,questions:qs,active:$('#ts_act')?$('#ts_act').checked:true,shuffle:$('#ts_sh').checked,shuffleOpts:$('#ts_sho').checked};
     let tid=id;if(id)Object.assign(t,d);else{tid=uid();S.tests.push({id:tid,...d,createdAt:new Date().toISOString(),by:ME.id})}
     const k=(S.testKeys||[]).find(x=>x.id===tid);if(k)k.answers=answers;else S.testKeys.push({id:tid,answers});
     if(!id){const tg=to==='all_eng'?EMPS().filter(u=>u.role==='engineer').map(u=>u.id):to;notify(tg,'عندك اختبار جديد',`${title}${d.due?' — آخر ميعاد '+fd(d.due):''}`,'tests')}
@@ -7260,7 +7280,7 @@ let XR_PRE='';
 
 
 /* ---------- فحص التحديثات ---------- */
-const APP_VER='3.16.0';
+const APP_VER='3.18.0';
 async function checkUpdate(){try{if(location.protocol==='file:')return;const t=await (await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APP_VER='([^']+)'/);if(m&&m[1]!==APP_VER)showUpd(m[1])}catch(e){}}
 function showUpd(v){if(document.getElementById('updBar'))return;const b=document.createElement('div');b.id='updBar';b.style.cssText='position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:80;background:#1d2b45;color:#fff;padding:10px 16px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.25);display:flex;gap:12px;align-items:center;font-weight:600;max-width:92vw';b.innerHTML='<span>🔄 فيه نسخة جديدة من السيستم</span><button type="button" style="background:#2b8fb8;color:#fff;border:0;border-radius:10px;padding:6px 14px;font:inherit;cursor:pointer">حدّث دلوقتي</button>';b.querySelector('button').onclick=()=>{location.replace(location.pathname+'?v='+encodeURIComponent(v)+location.hash)};document.body.appendChild(b)}
 setTimeout(checkUpdate,8000);setInterval(checkUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
@@ -9509,6 +9529,201 @@ function payRcptOpen(pid,fresh){const p=(S.payments||[]).find(x=>x.id===pid);if(
   $('#prc_view').onclick=()=>{modal(`<div id="prcv" style="width:100%;overflow:hidden"><div style="width:794px">${payRcptHTML(p)}</div></div>`,null);$('#mOk')?.remove();if($('#mCancel'))$('#mCancel').textContent='قفل';const bx=$('#prcv');if(bx)bx.firstElementChild.style.zoom=Math.min(1,(bx.clientWidth||600)/794)}}
 const rcBtn=p=>prOn()?`<button class="btn sm" data-act="payRcpt" data-id="${p.id}" title="إيصال للعميل">🧾 إيصال${p.sentAt?' ✓':''}</button>`:'';
 Object.assign(X9,{payRcpt:(t,id)=>payRcptOpen(id||t.dataset.id)});Object.assign(NEED9,{payRcpt:'pay_receipts'});
+/* ===== مكتبة الصيانة — القطع الجاهزة (شرح عام من Beam Care) ===== */
+const KB_CATS=[['res','مقاومات'],['cap','مكثفات'],['diode','دايودات'],['tr','ترانزستورات'],['fet','موسفت و IGBT'],['thy','ثايرستور وترياك'],['relay','ريليهات ومفاتيح'],['prot','فيوزات وحماية'],['reg','منظمات و IC'],['mag','ملفات ومحولات'],['sens','حساسات'],['misc','حاجات تانية'],['board','🔧 بوردات الأجهزة']];
+const KB_ICON={res:'〰️',cap:'🔋',diode:'➡️',tr:'🔺',fet:'⚡',thy:'🔀',relay:'🔌',prot:'🛡️',reg:'🧩',mag:'🌀',sens:'🌡️',misc:'⚙️',board:'🟩'};
+const KB_BI=[
+ {id:'bi_res',cat:'res',title:'مقاومة ثابتة',sub:'Resistor — بتحدد التيار وبتقسّم الجهد',kw:'resistor ohm مقاومه اوم R',pins:'رجلين ملهمش اتجاه',
+  measure:['افصل الكهربا عن البوردة وفرّغ المكثفات الكبيرة.','حط الملتيميتر على وضع الأوم (Ω) واختار رينج أكبر من القيمة المتوقعة.','قيس بين الرجلين — والأحسن ترفع رجل واحدة من البوردة علشان القطع اللي جنبها ما تأثرش على القراية.','قارن القراية بالقيمة المكتوبة (بالألوان أو الكود) ونسبة السماح.'],
+  ok:'القراية قريبة من القيمة المكتوبة في حدود السماح (±1% أو ±5%)',bad:'OL (مفتوحة/محروقة)، أو قيمة أعلى بكتير من المكتوب، أو لونها متغير ومحروق',
+  faults:'بتفتح (OL) من الحمل الزيادة أو السخونية، وبيبان عليها اسوداد. المقاومات الكبيرة القيمة بتعلى قيمتها مع الزمن.',specs:[['الوحدة','أوم Ω — kΩ — MΩ'],['القدرة','1/8 — 1/4 — 1/2 — 1 — 2 — 5 وات وأكتر'],['السماح','±1% (5 ألوان) — ±5% (4 ألوان دهبي)']],alts:'بتتغير بنفس القيمة وقدرة مساوية أو أكبر.'},
+ {id:'bi_pot',cat:'res',title:'مقاومة متغيرة (بوتنشيوميتر / تريمر)',sub:'Potentiometer / Trimmer — للظبط',kw:'potentiometer trimmer pot variable resistor VR فولية',pins:'3 رجول: طرفين ثابتين والنص هو اللي بيتحرك (Wiper)',
+  measure:['على وضع الأوم: قيس بين الطرفين البعاد — لازم تقرا القيمة الكلية المكتوبة.','قيس بين الطرف والنص ولف ببطء — القراية لازم تتغير بنعومة من صفر للقيمة الكلية.','لو القراية بتنط أو بتقطع وإنت بتلف يبقى المسار متاكل.'],
+  ok:'القيمة الكلية صح والتغيير ناعم من غير قطع',bad:'القراية بتنط أو OL في حتة معينة، أو القيمة الكلية بعيدة',faults:'المسار بيتآكل أو بيتوسخ — بيعمل تقطيع أو قراية غلط. التريمرات اللي على البوردة ما تلفهاش غير لو عارف هي بتظبط إيه.',specs:[['أكواد','103 = 10kΩ — 502 = 5kΩ'],['أنواع','خطي (B) — لوغاريتمي (A)']],alts:'نفس القيمة ونفس النوع (خطي/لوغاريتمي) ونفس الشكل.'},
+ {id:'bi_capc',cat:'cap',title:'مكثف سيراميك / بوليستر',sub:'Ceramic / Film Capacitor — ملوش قطبية',kw:'capacitor ceramic film polyester مكثف كباستور nF pF 104',pins:'رجلين ملهمش اتجاه',
+  measure:['فرّغ المكثف الأول (اقفل الكهربا واستنى أو قصّر رجليه بمقاومة).','لو الملتيميتر فيه وضع السعة (F أو -||-) قيس عليه — والأحسن تشيله من البوردة.','على وضع الأوم: لازم يقرا OL (مفيش توصيل) — لو قرا قيمة صغيرة يبقى ضارب.'],
+  ok:'السعة قريبة من المكتوب، وعلى الأوم OL',bad:'قصر (أوم قليل) أو سعة أقل بكتير من المكتوب أو مشروخ',faults:'السيراميك بيقصر أو بيتشرخ من الحرارة والاهتزاز — والقصر بيبان كمقاومة صغيرة.',specs:[['الكود','104 = 100nF — 103 = 10nF — 102 = 1nF — 105 = 1µF'],['الجهد','مكتوب عليه (50V — 400V — 1kV...)']],alts:'نفس السعة وجهد مساوي أو أعلى.'},
+ {id:'bi_cape',cat:'cap',title:'مكثف إلكتروليتي',sub:'Electrolytic Capacitor — ليه قطبية (+ و −)',kw:'electrolytic capacitor مكثف كيميائي uF mfd منفوخ',pins:'الرجل الطويلة موجب (+) — والشريط اللي على الجسم ناحية السالب (−)',
+  measure:['⚠️ فرّغه الأول — المكثفات الكبيرة في بوردات الباور ممكن تفضل شايلة جهد عالي خطر.','بُص عليه: لو منفوخ من فوق أو ساريب سائل يبقى بايظ من غير قياس.','قيس السعة بوضع الكاباسيتي — والأدق جهاز ESR لو موجود.','على الأوم: القراية تبدأ صغيرة وتعلى لحد OL (بيشحن) — لو فضلت صغيرة يبقى ضارب.'],
+  ok:'شكله سليم، والسعة في حدود ±20% من المكتوب، والـ ESR قليل',bad:'منفوخ أو ساريب، أو السعة قليلة، أو الـ ESR عالي، أو قصر',faults:'أشهر عطل في بوردات الباور — بينشف مع الحرارة والزمن فالسعة تقل والـ ESR يعلى، والجهاز يبدأ يفصل أو يعمل هيس.',specs:[['الوحدة','µF (ميكرو فاراد)'],['الجهد','لازم الجديد يكون جهده مساوي أو أعلى'],['الحرارة','85° أو 105° — الأحسن 105°']],alts:'نفس السعة وجهد مساوي أو أعلى، والأحسن 105° و Low ESR في بوردات الباور.'},
+ {id:'bi_diode',cat:'diode',title:'دايود (موحّد)',sub:'Diode — بيعدّي التيار في اتجاه واحد',kw:'diode 1N4007 1N5408 UF4007 FR107 schottky دايود ثنائي',pins:'الأنود (A) والكاثود (K) — الكاثود ناحية الشريط',
+  measure:['حط الملتيميتر على وضع الدايود (رمز ▶|).','الأحمر على الأنود والأسود على الكاثود (ناحية الشريط) ← يقرا حوالي 0.5 – 0.7 (شوتكي 0.15 – 0.4).','اعكس الأطراف ← لازم يقرا OL.'],
+  ok:'قراية في اتجاه واحد بس (0.5–0.7) و OL في الاتجاه التاني',bad:'صفر في الاتجاهين (قصر) أو OL في الاتجاهين (مفتوح)',faults:'بيقصر من الجهد العالي أو بيفتح من التيار الزيادة. في دواير الباور السريعة لازم البديل يبقى Fast أو Ultra-fast زي الأصلي.',specs:[['أمثلة','1N4007: 1A / 1000V — 1N5408: 3A / 1000V — UF4007: سريع'],['الشوتكي','جهد سقوط قليل — بيتستخدم في الباور سبلاي']],alts:'نفس التيار والجهد أو أعلى، ونفس السرعة (عادي / Fast / شوتكي).'},
+ {id:'bi_zener',cat:'diode',title:'دايود زينر',sub:'Zener — بيثبّت الجهد على قيمة معينة',kw:'zener دايود زينر 5V1 12V regulator',pins:'أنود وكاثود زي الدايود العادي',
+  measure:['على وضع الدايود: في اتجاه يقرا 0.5–0.7 وفي العكس OL — زي الدايود العادي.','علشان تتأكد من جهد الزينر نفسه: وصّله بمقاومة (مثلاً 1kΩ) على مصدر جهد أعلى منه وقيس الجهد على رجليه.'],
+  ok:'قراية في اتجاه واحد، والجهد على رجليه = الجهد المكتوب عليه',bad:'قصر في الاتجاهين، أو الجهد اللي بيثبت عليه غلط',faults:'بيقصر لو التيار زاد — فالجهد اللي المفروض يثبته ينزل صفر.',specs:[['الكود','5V1 = 5.1 فولت — 12 = 12 فولت'],['القدرة','0.5 وات (صغير) — 1 وات (أكبر)']],alts:'نفس جهد الزينر وقدرة مساوية أو أعلى.'},
+ {id:'bi_bridge',cat:'diode',title:'قنطرة توحيد (بريدج)',sub:'Bridge Rectifier — بتحوّل AC لـ DC',kw:'bridge rectifier KBPC GBU قنطره موحد',pins:'4 رجول: ~ ~ (دخل AC) و + و − (خرج DC)',
+  measure:['على وضع الدايود.','الأحمر على (−) والأسود على كل (~) ← يقرا 0.4–0.7 في الاتنين.','الأحمر على كل (~) والأسود على (+) ← يقرا 0.4–0.7 في الاتنين.','أي قياس بالعكس لازم يقرا OL، وبين + و − في اتجاه يقرا حوالي 1 – 1.2.'],
+  ok:'4 دايودات سليمين — قراية في اتجاه و OL في العكس',bad:'أي قصر (صفر) بين أي رجلين أو OL في الاتجاهين',faults:'بتقصر لو حصل ضربة جهد أو الحمل كان زيادة — وساعتها الفيوز بيضرب على طول.',specs:[['أمثلة','GBU8M: 8A / 1000V — KBPC3510: 35A / 1000V']],alts:'نفس التيار والجهد أو أعلى، ونفس شكل التركيب والتبريد.'},
+ {id:'bi_led',cat:'diode',title:'LED (لمبة دايود)',sub:'Light Emitting Diode',kw:'led لمبه ليد اشارة',pins:'الرجل الطويلة موجب (أنود) — والناحية المقصوصة سالب',
+  measure:['على وضع الدايود: الأحمر على الطويلة والأسود على القصيرة ← غالباً هتنور نور خفيف وتقرا 1.6 – 3.','بالعكس ← OL.'],
+  ok:'بتنور خفيف وقراية في اتجاه واحد',bad:'مبتنورش و OL في الاتجاهين',faults:'بتتحرق لو اتوصلت من غير مقاومة أو الجهد زاد.',specs:[['جهد التشغيل','أحمر ~2V — أزرق/أبيض ~3V'],['التيار','حوالي 10 – 20 مللي أمبير']],alts:'نفس اللون والمقاس.'},
+ {id:'bi_bjt',cat:'tr',title:'ترانزستور (BJT)',sub:'NPN / PNP — للتكبير والسويتش',kw:'transistor bjt npn pnp C945 BC547 2N2222 TIP ترانزيستور',pins:'B (بيز) — C (كولكتور) — E (إميتر) — ترتيبهم بيختلف حسب الرقم، ارجع للداتا شيت',
+  measure:['على وضع الدايود — والترانزستور كأنه دايودين متقابلين.','NPN: الأحمر على B والأسود على C ← 0.5–0.7، والأحمر على B والأسود على E ← 0.5–0.7.','PNP: نفس الكلام بس الأسود على B.','بين C و E في الاتجاهين لازم OL.'],
+  ok:'دايودين سليمين من البيز، و OL بين C و E',bad:'قصر بين أي رجلين (خصوصاً C و E) أو OL من البيز',faults:'بيقصر بين C و E من الحمل الزيادة أو السخونية.',specs:[['أمثلة NPN','C945 — BC547 — 2N2222 — TIP41'],['أمثلة PNP','A1015 — BC557 — TIP42']],alts:'نفس النوع (NPN/PNP) وجهد وتيار مساويين أو أعلى — وخلي بالك من ترتيب الرجول.'},
+ {id:'bi_mosfet',cat:'fet',title:'موسفت (MOSFET)',sub:'N-Channel / P-Channel — سويتش سريع في الباور',kw:'mosfet irf540 irfp460 irf3205 irfz44 موسفت فت',pins:'G (جيت) — D (درين) — S (سورس) — في أغلب أشكال TO-220 و TO-247: G D S من الشمال لليمين وإنت شايف الكتابة',
+  measure:['فكه من البوردة ولمّس رجوله التلاتة ببعض علشان تفرّغ الجيت.','على وضع الدايود (N-Channel): الأحمر على S والأسود على D ← 0.4–0.6 (الدايود الداخلي).','الأحمر على D والأسود على S ← OL.','شغّله: لمّس G بالأحمر لحظة (والأسود على S)، وبعدين قيس D و S ← يقرا قريب من صفر (فتح).','قفّله: لمّس G و S ببعض، يرجع يقرا OL.'],
+  ok:'الدايود الداخلي سليم، وبيفتح ويقفل بالجيت، ومفيش قصر بين G وأي رجل',bad:'صفر في الاتجاهين بين D و S (قصر) — أو قصر بين G و S/D',faults:'بيقصر D-S لو اتحمّل أكتر من طاقته أو التبريد وحش، وغالباً بياخد معاه مقاومة الجيت ودرايفر الجيت — افحصهم قبل ما تركب الجديد.',specs:[['أمثلة','IRF540N: 100V / 33A — IRFP460: 500V / 20A — IRF3205: 55V / 110A'],['جهد الفتح Vgs(th)','حوالي 2 – 4V'],['مهم','Rds(on) — كل ما يقل أحسن']],alts:'جهد وتيار مساويين أو أعلى، و Rds(on) مساوي أو أقل، ونفس الشكل.'},
+ {id:'bi_igbt',cat:'fet',title:'IGBT',sub:'ترانزستور باور للجهد والتيار العالي',kw:'igbt fgh40n60 g40n60 ikw موديول',pins:'G (جيت) — C (كولكتور) — E (إميتر)',
+  measure:['فكه وفرّغ الجيت (لمّس الرجول ببعض).','على وضع الدايود: الأحمر على E والأسود على C ← 0.4–0.6 لو فيه دايود داخلي — بالعكس OL.','بين G وأي رجل لازم OL في الاتجاهين.','للتشغيل محتاج 10–15V على الجيت (الملتيميتر غالباً مش هيكفي) — استخدم بطارية 9V بحذر.'],
+  ok:'مفيش قصر بين C و E، والجيت معزول',bad:'قصر C-E أو قصر في الجيت',faults:'بيقصر من ضربات الجهد أو السخونية — افحص الدرايفر ومكثفات السنابر قبل التبديل.',specs:[['أمثلة','FGH40N60: 600V / 40A']],alts:'جهد وتيار مساويين أو أعلى ونفس السرعة — ومفيش داعي تبدّله بموسفت غير لو الداتا شيت بتسمح.'},
+ {id:'bi_scr',cat:'thy',title:'ثايرستور (SCR) وترياك (TRIAC)',sub:'للتحكم في القدرة و AC',kw:'scr thyristor triac bt136 bt139 ترياك',pins:'SCR: أنود — كاثود — جيت | ترياك: MT1 — MT2 — جيت',
+  measure:['على الأوم/الدايود: بين الأنود والكاثود (أو MT1 و MT2) لازم OL في الاتجاهين.','بين الجيت والكاثود (أو MT1) قراية صغيرة.','للتأكد من التشغيل: محتاج دايرة اختبار بلمبة وبطارية.'],
+  ok:'OL بين الأطراف الرئيسية والجيت بيقرا',bad:'قصر بين الأطراف الرئيسية',faults:'بيقصر فيفضل الحمل شغال على طول، أو بيفتح فمش بيشتغل.',specs:[['أمثلة ترياك','BT136: 4A — BT139: 16A']],alts:'نفس التيار والجهد أو أعلى.'},
+ {id:'bi_relay',cat:'relay',title:'ريلاي',sub:'Relay — مفتاح بيتحكم فيه ملف',kw:'relay ريليه ريلاي 12V 24V NO NC',pins:'رجلين للملف — و COM و NO (مفتوح عادي) و NC (مقفول عادي)',
+  measure:['قيس الملف بالأوم ← قيمة (غالباً 100–400Ω لريلاي 12V). OL يبقى الملف مقطوع.','من غير كهربا: COM مع NC ← صفر، و COM مع NO ← OL.','وصّل جهد الملف (12V أو 24V) هتسمع تكة، وقيس تاني: COM مع NO ← صفر.'],
+  ok:'الملف بيقرا، وبيقلب بالتكة، والكونتاكت بيوصل صفر',bad:'الملف OL، أو الكونتاكت بيقرا مقاومة (محروق/متآكل)، أو لازق',faults:'الكونتاكت بيتحرق ويلزق أو بيعمل مقاومة من شرارة التيار العالي.',specs:[['جهد الملف','5V — 12V — 24V — 220V'],['تيار الكونتاكت','مكتوب عليه (10A — 30A...)']],alts:'نفس جهد الملف وتيار كونتاكت مساوي أو أعلى ونفس ترتيب الرجول.'},
+ {id:'bi_fuse',cat:'prot',title:'فيوز',sub:'Fuse — حماية من زيادة التيار',kw:'fuse فيوز سلك حمايه 5A 10A',pins:'طرفين',
+  measure:['على وضع الصفارة أو الأوم: لازم يقرا صفر (يصفّر).','OL يبقى ضارب.'],ok:'صفر / بيصفّر',bad:'OL — أو السلك جوه مقطوع واسود',
+  faults:'⚠️ الفيوز مبيضربش لوحده — لو ضرب يبقى فيه قصر ورا (بريدج، موسفت، مكثف). دوّر على السبب قبل ما تغيّره، وما تحطش أكبر منه أبداً.',specs:[['أنواع','سريع (F) — بطيء (T) للأحمال اللي بتسحب تيار عالي وقت التشغيل']],alts:'نفس التيار ونفس النوع (F أو T) ونفس الجهد.'},
+ {id:'bi_mov',cat:'prot',title:'فاريستور (MOV)',sub:'حماية من ضربات الجهد',kw:'varistor mov 14d471 10d561 فاريستور',pins:'رجلين',
+  measure:['على الأوم: لازم يقرا OL (عزل عالي).','لو قرا قيمة صغيرة أو مشروخ ومحروق يبقى ضارب.'],ok:'OL وشكله سليم',bad:'قصر أو مكسور ومحروق',
+  faults:'لما ييجي جهد عالي بيقصر علشان يضرّب الفيوز ويحمي الجهاز — ولو اتكسر غيّره.',specs:[['الكود','14D471: قطر 14 مم، يشتغل عند 470V']],alts:'نفس الكود أو جهد قريب.'},
+ {id:'bi_78xx',cat:'reg',title:'منظم جهد (78xx / LM317)',sub:'Voltage Regulator — بيطلع جهد ثابت',kw:'regulator 7805 7812 7815 lm317 lm7805 منظم',pins:'78xx: دخل — أرضي — خرج | LM317: Adj — خرج — دخل',
+  measure:['القياس الأدق وهو شغال: قيس الدخل (لازم أعلى من الخرج بـ 2V على الأقل) وقيس الخرج.','7805 يطلع 5V — 7812 يطلع 12V — ولو الخرج صفر أو هو هو الدخل يبقى بايظ.','افصل الحمل وقيس تاني — علشان تعرف المشكلة منه ولا من الحمل.'],
+  ok:'الخرج ثابت على القيمة المكتوبة',bad:'الخرج صفر، أو بيطلع جهد الدخل زي ما هو، أو بيسخن جامد من غير حمل',faults:'بيضرب من القصر في الخرج أو السخونية — وتأكد من المكثفات اللي على الدخل والخرج.',specs:[['أرقام','7805 = 5V — 7812 = 12V — 7815 = 15V — 79xx = سالب'],['التيار','حوالي 1A (مع تبريد)']],alts:'نفس الرقم — ولو LM317 لازم تظبط المقاومات.'},
+ {id:'bi_opto',cat:'reg',title:'أوبتوكبلر',sub:'Optocoupler — بيعزل الدايرتين عن بعض',kw:'optocoupler pc817 el817 tlp mo c3021 اوبتو',pins:'PC817: 1 أنود — 2 كاثود (ليد) | 3 إميتر — 4 كولكتور (ترانزستور)',
+  measure:['على وضع الدايود: رجل 1 و 2 ← قراية دايود (1–1.2).','بين 3 و 4 ← OL.','للتأكد: شغّل الليد ببطارية ومقاومة (مثلاً 1kΩ) وقيس 3 و 4 ← تقرا قيمة صغيرة.'],
+  ok:'الليد بيقرا والترانزستور بيفتح لما الليد يشتغل',bad:'الليد OL أو الترانزستور مقصور أو مبيفتحش',faults:'بيضعف مع الزمن فالباور سبلاي يطلع جهد غلط أو يفصل ويشتغل.',specs:[['أمثلة','PC817 — EL817 — TLP521']],alts:'PC817 و EL817 بيتبدلوا مع بعض.'},
+ {id:'bi_ic',cat:'reg',title:'IC (دايرة متكاملة) / أوب أمب',sub:'Integrated Circuit',kw:'ic op amp lm358 lm324 ne555 uc3842 controller شريحه',pins:'الرجل 1 جنب العلامة (نقطة أو نصف دايرة) والعد عكس عقارب الساعة',
+  measure:['الأحسن تقيس وهو شغال: الجهد على رجل الـ VCC (من الداتا شيت) لازم يكون موجود.','قيس الأرضي والدخل والخرج وقارن بالمتوقع.','على وضع الدايود: لو فيه رجل بتقرا صفر مع الأرضي (قصر) يبقى ضارب.','قارن بـ IC سليم على بوردة تانية لو موجود.'],
+  ok:'الجهود صح والخرج بيتغير مع الدخل',bad:'قصر في رجل الباور، أو بيسخن جامد، أو الخرج ثابت مبيتغيرش',faults:'غالباً بيضرب بسبب حاجة تانية (جهد زيادة أو قصر في الخرج) — افحص اللي حواليه.',specs:[['أمثلة','LM358 (أوب أمب) — NE555 (تايمر) — UC3842 (كنترولر باور)']],alts:'نفس الرقم بالظبط — الحروف اللي قبل وبعد الرقم ممكن تختلف حسب المصنّع.'},
+ {id:'bi_xtal',cat:'misc',title:'كريستالة',sub:'Crystal — بتظبط سرعة المعالج',kw:'crystal xtal oscillator 16mhz 8mhz كريستاله',pins:'رجلين (أو 4 في الأوسيليتور)',
+  measure:['الملتيميتر مش هيقيسها كويس — بين الرجلين لازم OL بس.','الأدق بالأوسيلوسكوب أو بالتبديل بواحدة سليمة.'],ok:'OL وبيطلع تردد على الأوسيلوسكوب',bad:'قصر أو مفيش تردد',faults:'بتتأثر بالخبط والوقوع — والمعالج بيقف أو يعلق.',specs:[['القيمة','مكتوبة عليها بالميجا (16.000 = 16MHz)']],alts:'نفس التردد بالظبط.'},
+ {id:'bi_coil',cat:'mag',title:'ملف / خنقة',sub:'Inductor / Choke',kw:'inductor choke coil ملف خنقه uh mh',pins:'رجلين (أو أكتر في الخنقة المشتركة)',
+  measure:['على الأوم: لازم يقرا قيمة صغيرة جداً (قريب من صفر).','OL يبقى السلك مقطوع.','لو شكله محروق أو العزل ساح غيّره.'],ok:'أوم قليل',bad:'OL أو محروق',faults:'بيتقطع أو العزل بين اللفات بيسيح من السخونية.',specs:[['الوحدة','µH — mH']],alts:'نفس القيمة وتيار مساوي أو أعلى.'},
+ {id:'bi_trafo',cat:'mag',title:'محول (ترانس)',sub:'Transformer — بيرفع أو بينزّل الجهد',kw:'transformer trafo محول ترانس ابتدائي ثانوي',pins:'ابتدائي (الدخل) وثانوي (الخرج) — ممكن أكتر من ملف',
+  measure:['افصله وقيس كل ملف بالأوم: الابتدائي غالباً قيمته أعلى من الثانوي.','OL في أي ملف يبقى مقطوع.','بين الابتدائي والثانوي وبين أي ملف والجسم لازم OL (عزل).','وهو شغال: قيس الخرج AC وقارنه بالمكتوب.'],
+  ok:'كل ملف بيقرا ومعزول عن التاني وعن الجسم',bad:'ملف OL، أو قصر بين الملفات، أو الخرج قليل وبيسخن',faults:'الابتدائي بيتقطع من ضربات الجهد، أو اللفات بتقصر مع بعض من السخونية.',specs:[['المكتوب','جهد الدخل/الخرج والقدرة VA']],alts:'نفس الجهود وقدرة مساوية أو أعلى.'},
+ {id:'bi_ntc',cat:'sens',title:'حساس حرارة (ثرمستور NTC / PTC)',sub:'Thermistor — مقاومته بتتغير بالحرارة',kw:'ntc ptc thermistor temperature sensor حساس حراره 10k',pins:'رجلين',
+  measure:['على الأوم في درجة حرارة الأوضة: NTC 10k يقرا حوالي 10kΩ.','سخّنه بإيدك أو بهوا سخن: NTC قيمته تقل — PTC قيمته تعلى.','لو القيمة ثابتة مبتتغيرش أو OL يبقى بايظ.'],
+  ok:'القيمة صح في حرارة الأوضة وبتتغير مع السخونية',bad:'OL أو قصر أو قيمة ثابتة',faults:'في أجهزة الليزر لو الحساس بايظ الجهاز بيفصل على حرارة غلط أو مبيفصلش خالص (خطر) — قيسه في أي مشكلة تبريد.',specs:[['أشهر قيم','NTC 10kΩ — NTC 100kΩ (عند 25°)']],alts:'نفس القيمة ونفس منحنى الحرارة (B value).'},
+ {id:'bi_pump',cat:'misc',title:'موتور / طلمبة / مروحة DC',sub:'Motor / Pump / Fan',kw:'motor pump fan طلمبه مروحه موتور dc',pins:'رجلين للباور (+ و −) — والمراوح فيها أحياناً سلك سرعة',
+  measure:['على الأوم: قيس بين الطرفين ← قيمة صغيرة (مش صفر ومش OL).','وصّل الجهد المكتوب عليه مباشرة: لازم يلف بسلاسة ومن غير صوت عالي.','قيس التيار وهو شغال — لو أعلى من المكتوب يبقى فيه زرجنة أو قصر في الملف.'],
+  ok:'بيلف بسلاسة وتيار طبيعي',bad:'OL، أو مبيلفش، أو تيار عالي، أو صوت وزرجنة',faults:'الطلمبات بتتزرجن من الوساخة والجير، والمراوح بيبوظ رولمان البلي — والنتيجة سخونية وفصل.',specs:[['المكتوب','الجهد (12V / 24V) والتيار']],alts:'نفس الجهد والمقاس وتدفق أو تيار مساوي أو أعلى.'}
+];
+
+/* ===== مكتبة الصيانة: القطع + أعطال الأجهزة + الدروس (ميزة في الباكدج kb) =====
+   المحتوى المتضاف بيتخزن في مجموعة policies بمعرّفات kb_ (من غير ما نحتاج نغيّر قواعد قاعدة البيانات)
+   والإضافات من غير صلاحية المراجعة بتتبعت «مستنية المراجعة» */
+let KB_T='part',KB_Q='',KB_C='',KB_ID='';
+const kbOn=()=>subMod('kb')&&can('kb_view');
+const kbCanAdd=()=>can('kb_add')||can('kb_review');
+const kbRev=()=>can('kb_review')&&can('policy_edit');
+const KBD=()=>(S.policies||[]).filter(x=>x&&x.kind==='kb');
+const kbX=id=>KBD().find(x=>x.xFor===id);
+function kbPending(){const docs=KBD().filter(x=>x.status==='pending'&&!x.xFor);const done=new Set(KBD().map(x=>x.srcN).filter(Boolean));
+  const ns=(S.notifs||[]).filter(x=>x.v==='kbsub'&&x.kb&&!done.has(x.id)&&!(S.settings.kbRejected||[]).includes(x.id)).map(x=>({...x.kb,id:'n_'+x.id,srcN:x.id,status:'pending',viaN:true}));
+  return docs.concat(ns)}
+function kbAll(){const own=KBD().filter(x=>!x.xFor&&x.status!=='pending');const bi=KB_BI.map(x=>({...x,type:'part',bi:true,status:'ok'}));
+  const mine=kbPending().filter(x=>kbRev()||x.by===ME?.id);return bi.concat(own,mine)}
+const kbNorm=s=>String(s||'').toLowerCase().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[\u064B-\u0652\u0640]/g,'');
+function kbText(x){const xt=kbX(x.id);return kbNorm([x.title,x.sub,x.kw,x.pins,x.faults,x.device,x.symptoms,x.fix,x.intro,(x.measure||[]).join(' '),(x.steps||[]).map(s=>typeof s==='string'?s:s.t).join(' '),(x.causes||[]).join(' '),(x.specs||[]).map(s=>s.join(' ')).join(' '),xt?.notes].join(' '))}
+function kbList(){const q=kbNorm(KB_Q).trim(),words=q.split(/\s+/).filter(Boolean);let L=kbAll();
+  if(words.length)L=L.filter(x=>{const t=kbText(x);return words.every(w=>t.includes(w))});
+  return L}
+const kbIco=x=>x.type==='fault'?'🩺':x.type==='lesson'?'🛠️':(KB_ICON[x.cat]||'📦');
+const kbStatus=x=>x.status==='pending'?'<span class="pill p-warn">مستني المراجعة</span>':x.bi?'<span class="pill p-mut">Beam Care</span>':x.reviewedBy?'<span class="pill p-ok">مراجَع ✓</span>':'';
+function viewKb(){if(!kbOn())return '<div class="empty">مش متاحة ليك</div>';
+  const all=kbList(),cnt=t=>all.filter(x=>x.type===t).length,tot=t=>kbAll().filter(x=>x.type===t).length;
+  let L=KB_Q?all:all.filter(x=>x.type===KB_T);if(!KB_Q&&KB_T==='part'&&KB_C)L=L.filter(x=>x.cat===KB_C);
+  const pend=kbRev()?kbPending().length:0;
+  const card=x=>`<div class="panel kb-card ${KB_ID===x.id?'sel':''}" data-act="kbOpen" data-id="${x.id}" style="display:flex;gap:12px;align-items:flex-start;cursor:pointer;margin:0;${KB_ID===x.id?'border:2px solid var(--accent,#B98A35)':''}"><span style="font-size:1.6rem;width:46px;height:46px;border-radius:12px;background:var(--surface-2,#EEF2F8);display:grid;place-items:center;flex:none">${kbIco(x)}</span><div style="flex:1;min-width:0"><b>${esc(x.title)}</b><div class="muted small" style="overflow:hidden;text-overflow:ellipsis">${esc(x.sub||x.device||'')}</div>${KB_Q?`<span class="pill p-mut" style="font-size:.7rem">${x.type==='fault'?'عطل':x.type==='lesson'?'درس':'قطعة'}</span> `:''}${kbStatus(x)}</div></div>`;
+  return `<div class="row between" style="flex-wrap:wrap;gap:8px"><div><h2 style="margin:0">📚 مكتبة الصيانة</h2><div class="muted small">مكان يتعلم فيه أي مهندس — القطع وأعطال الأجهزة وشروحات الصيانة</div></div>
+   <div class="row">${kbCanAdd()?`<button class="btn pri" data-act="kbEdit" data-t="${KB_T}">+ ${KB_T==='fault'?'عطل':KB_T==='lesson'?'درس':'قطعة أو بوردة'}</button>`:''}${pend?`<button class="btn" data-act="kbTab" data-t="pend">⏳ مستني مراجعتك (${pend})</button>`:''}</div></div>
+   <div class="row" style="background:var(--surface,#fff);border:2px solid var(--brand,#163A6B);border-radius:16px;padding:8px 14px;margin:12px 0;gap:10px;flex-wrap:nowrap"><span style="font-size:1.3rem">🔍</span><input id="kb_q" value="${esc(KB_Q)}" placeholder="دوّر على قطعة أو رقم أو عطل… (IRF540 — مكثف — بيفصل)" style="border:0;background:transparent;font-size:1.05rem;flex:1;min-width:0;box-shadow:none">${KB_Q?`<span class="muted small" style="white-space:nowrap">${all.length} نتيجة</span><button class="btn sm ghost" data-act="kbClr">✕</button>`:''}</div>
+   ${KB_Q?'':`<div class="grid g3" style="gap:8px;margin-bottom:10px">${[['part','📦 القطع الإلكترونية'],['fault','🩺 أعطال الأجهزة'],['lesson','🛠️ دروس وشروحات']].map(([k,l])=>`<button class="btn ${KB_T===k?'pri':''}" data-act="kbTab" data-t="${k}" style="padding:12px;display:block"><b>${l}</b><div class="small" style="opacity:.75">${tot(k)} ${k==='part'?'قطعة':k==='fault'?'عطل':'درس'}</div></button>`).join('')}</div>`}
+   ${!KB_Q&&KB_T==='part'?`<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:10px"><button class="btn sm ${!KB_C?'pri':''}" data-act="kbCat" data-c="">الكل</button>${KB_CATS.map(([k,l])=>`<button class="btn sm ${KB_C===k?'pri':''}" data-act="kbCat" data-c="${k}">${l}</button>`).join('')}</div>`:''}
+   ${KB_T==='pend'&&!KB_Q?kbPendHTML():`<div class="grid g2" style="align-items:start"><div class="grid" style="gap:8px">${L.length?L.map(card).join(''):`<div class="panel empty">${KB_Q?'مفيش نتايج — جرّب كلمة تانية':KB_T==='part'?'مفيش قطع هنا':'لسه مفيش — دوس «+» وضيف من خبرتكم'}</div>`}
+     ${!KB_Q&&KB_T==='part'?kbCalcHTML():''}</div><div id="kbDet" style="position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto">${KB_ID?kbDetail(kbAll().find(x=>x.id===KB_ID)):'<div class="panel empty">اختار حاجة من القايمة علشان تشوف تفاصيلها</div>'}</div></div>`}`}
+function kbPendHTML(){const P=kbPending();if(!P.length)return '<div class="panel empty">مفيش حاجة مستنية المراجعة 👌</div>';
+  return `<div class="grid" style="gap:8px">${P.map(x=>`<div class="panel row between" style="flex-wrap:wrap;gap:8px"><div><b>${kbIco(x)} ${esc(x.title)}</b><div class="muted small">${x.type==='fault'?'عطل':x.type==='lesson'?'درس':'قطعة'} — من ${esc(x.byName||'')} · ${x.at?fdt(x.at):''}</div></div><div class="row"><button class="btn sm" data-act="kbOpen" data-id="${x.id}" data-pt="1">شوف</button><button class="btn sm pri" data-act="kbApprove" data-id="${x.id}">✓ اعتمد</button><button class="btn sm" data-act="kbEdit" data-id="${x.id}">عدّل واعتمد</button><button class="btn sm danger" data-act="kbReject" data-id="${x.id}">ارفض</button></div></div>`).join('')}</div>`}
+const kbSec=(t,h)=>h?`<div style="font-weight:800;color:var(--brand,#163A6B);margin:14px 0 6px">${t}</div>${h}`:'';
+const kbSteps=a=>(a||[]).length?`<div class="grid" style="gap:6px">${a.map((s,i)=>{const t=typeof s==='string'?s:s.t,img=typeof s==='object'&&s.img;return `<div class="row" style="gap:9px;align-items:flex-start;flex-wrap:nowrap"><span style="width:24px;height:24px;border-radius:50%;background:var(--brand,#163A6B);color:#fff;display:grid;place-items:center;font-weight:800;font-size:.75rem;flex:none">${i+1}</span><div style="flex:1">${esc(t)}${img?`<div><img src="${img}" alt="" data-act="kbImg" style="max-width:100%;max-height:200px;border-radius:10px;margin-top:4px;cursor:zoom-in"></div>`:''}</div></div>`}).join('')}</div>`:'';
+const kbLinkH=u=>{try{const x=new URL(u);if(!/^https?:$/.test(x.protocol))return '';return `<a class="btn sm" href="${esc(x.href)}" target="_blank" rel="noopener">${/youtu|vimeo|\.mp4/i.test(u)?'🎬':/\.pdf/i.test(u)?'📄':'🔗'} ${esc(x.hostname.replace(/^www\./,''))}</a>`}catch(e){return ''}};
+function kbDetail(x){if(!x)return '<div class="panel empty">مش موجود</div>';const xt=x.bi?kbX(x.id):null;const imgs=(x.imgs||[]).concat(xt?.imgs||[]),links=(x.links||[]).concat(xt?.links||[]);
+  const rel=(x.rel||[]).map(id=>kbAll().find(y=>y.id===id)).filter(Boolean);
+  const head=`<div class="row between" style="align-items:flex-start;gap:8px"><div><h3 style="margin:0">${kbIco(x)} ${esc(x.title)}</h3><div class="muted small">${esc(x.sub||x.device||'')}${x.byName?` — كتبه ${esc(x.byName)}`:''}${x.reviewedByName?` · راجعه ${esc(x.reviewedByName)}`:''}</div></div><div class="row" style="gap:4px">${kbStatus(x)}${!x.bi&&!x.viaN&&(kbRev()||(x.by===ME?.id&&x.status==='pending'))?`<button class="btn sm" data-act="kbEdit" data-id="${x.id}">تعديل</button>`:''}${x.bi&&kbRev()?`<button class="btn sm" data-act="kbExtra" data-id="${x.id}">+ داتا شيت / صور / ملاحظة</button>`:''}</div></div>`;
+  let body='';
+  if(x.type==='part'){body=kbSec('الرجول',x.pins?`<div>${esc(x.pins)}</div>`:'')+kbSec('📏 إزاي تقيسها بالملتيميتر',kbSteps(x.measure))+((x.ok||x.bad)?`<div class="grid g2" style="gap:8px;margin-top:8px">${x.ok?`<div class="banner ok small" style="margin:0">✓ سليمة: ${esc(x.ok)}</div>`:''}${x.bad?`<div class="banner bad small" style="margin:0">✗ تالفة: ${esc(x.bad)}</div>`:''}</div>`:'')
+    +kbSec('⚠️ أعطال مشهورة',x.faults?`<div class="muted">${esc(x.faults)}</div>`:'')+kbSec('المواصفات',(x.specs||[]).length?`<table class="t">${x.specs.map(([k,v])=>`<tr><td class="muted">${esc(k)}</td><td><b>${esc(v)}</b></td></tr>`).join('')}</table>`:'')+kbSec('البديل',x.alts?`<div>${esc(x.alts)}</div>`:'')}
+  else if(x.type==='fault'){body=kbSec('👀 الأعراض',x.symptoms?`<div>${esc(x.symptoms)}</div>`:'')+kbSec('🎯 الأسباب المحتملة (من الأكتر للأقل)',(x.causes||[]).length?x.causes.map((c,i,a)=>`<div class="row" style="gap:8px;flex-wrap:nowrap;margin-bottom:4px"><span style="flex:1">${esc(c)}</span><span style="height:8px;border-radius:9px;background:#B98A35;width:${Math.round(140*(a.length-i)/a.length)}px;opacity:${(1-i/(a.length+1)).toFixed(2)}"></span></div>`).join(''):'')
+    +kbSec('🔍 خطوات الفحص بالترتيب',kbSteps(x.steps))+kbSec('✅ الحل والقطع اللي غالباً بتتغير',x.fix?`<div>${esc(x.fix)}</div>`:'')}
+  else body=kbSec('',x.intro?`<div>${esc(x.intro)}</div>`:'')+kbSec('الخطوات',kbSteps(x.steps));
+  const notes=xt?.notes?kbSec('📝 ملاحظات فريقنا',`<div>${esc(xt.notes)}</div>`):x.notes?kbSec('📝 ملاحظات',`<div>${esc(x.notes)}</div>`):'';
+  return `<div class="panel" style="margin:0">${head}${body}${notes}${kbSec('🔗 مرتبط بيه',rel.length?`<div class="row" style="gap:6px;flex-wrap:wrap">${rel.map(r=>`<button class="btn sm" data-act="kbOpen" data-id="${r.id}">${kbIco(r)} ${esc(r.title)}</button>`).join('')}</div>`:'')}
+   ${kbSec('📎 الداتا شيت والصور والفيديو',imgs.length||links.length?`<div class="row" style="gap:6px;flex-wrap:wrap">${links.map(kbLinkH).join('')}</div>${imgs.length?`<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">${imgs.map(s=>`<img src="${s}" alt="" data-act="kbImg" style="height:90px;border-radius:10px;border:1px solid var(--line);cursor:zoom-in">`).join('')}</div>`:''}`:'')}
+   ${x.status==='pending'&&kbRev()?`<div class="row" style="margin-top:12px"><button class="btn pri" data-act="kbApprove" data-id="${x.id}">✓ اعتمد</button><button class="btn danger" data-act="kbReject" data-id="${x.id}">ارفض</button></div>`:''}
+   ${!x.bi&&!x.viaN&&kbRev()?`<div style="margin-top:12px"><button class="btn sm danger" data-act="kbDel" data-id="${x.id}">حذف</button></div>`:''}</div>`}
+/* حاسبات */
+const RC=[['أسود','#111',0,1],['بني','#8B5A2B',1,10],['أحمر','#E53935',2,100],['برتقالي','#FB8C00',3,1e3],['أصفر','#FDD835',4,1e4],['أخضر','#43A047',5,1e5],['أزرق','#1E88E5',6,1e6],['بنفسجي','#8E24AA',7,1e7],['رمادي','#9E9E9E',8],['أبيض','#FAFAFA',9],['دهبي','#C9A227',null,0.1],['فضي','#BDBDBD',null,0.01]];
+let KB_RC=[1,0,2,10];
+const fmtOhm=v=>v>=1e6?+(v/1e6).toFixed(2)+'MΩ':v>=1e3?+(v/1e3).toFixed(2)+'kΩ':+v.toFixed(2)+'Ω';
+function kbCalcHTML(){const [a,b,m,t]=KB_RC;const val=(RC[a][2]*10+RC[b][2])*(RC[m][3]??1);const tol=t===10?'±5%':t===11?'±10%':t===1?'±1%':t===2?'±2%':'';
+  const sel=(i,opts)=>`<select data-rc="${i}" style="width:auto">${opts.map(k=>`<option value="${k}" ${KB_RC[i]===k?'selected':''}>${RC[k][0]}</option>`).join('')}</select>`;
+  return `<div class="panel" style="margin:0"><b>🎨 حاسبة ألوان المقاومة (4 ألوان)</b><div class="row" style="gap:6px;margin:8px 0;flex-wrap:wrap">${sel(0,[1,2,3,4,5,6,7,8,9])}${sel(1,[0,1,2,3,4,5,6,7,8,9])}${sel(2,[0,1,2,3,4,5,6,10,11])}${sel(3,[10,11,1,2])}</div>
+   <div class="row" style="gap:8px;align-items:center"><span style="display:flex;gap:4px">${KB_RC.map(k=>`<span style="width:14px;height:40px;border-radius:3px;background:${RC[k][1]};border:1px solid #0002"></span>`).join('')}</span><b style="font-size:1.4rem;color:var(--brand,#163A6B)">${fmtOhm(val)} ${tol}</b></div></div>
+   <div class="panel" style="margin:0"><b>🔢 أكواد المكثفات والمقاومات SMD</b><div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><input id="kb_code" placeholder="مثلاً 104 أو 472 أو 4R7 أو 1002" style="max-width:240px" dir="ltr"><b id="kb_code_r" style="color:var(--brand,#163A6B)"></b></div><div class="muted small">3 أرقام: أول رقمين وبعدهم عدد الأصفار — المكثف بالبيكو (104 = 100nF) — والمقاومة بالأوم (472 = 4.7kΩ) — R مكان العلامة العشرية</div></div>`}
+function kbCode(c){c=String(c||'').trim().toUpperCase();if(!c)return '';
+  if(/^\d*R\d+$|^\d+R\d*$/.test(c)){const v=parseFloat(c.replace('R','.'));return `مقاومة ${fmtOhm(v)}`}
+  if(/^\d{3,4}$/.test(c)){const base=+c.slice(0,-1),mul=+c.slice(-1);const pf=base*Math.pow(10,mul);const cap=pf>=1e6?+(pf/1e6).toFixed(3)+'µF':pf>=1e3?+(pf/1e3).toFixed(3)+'nF':pf+'pF';
+    return c.length===3?`مكثف ${cap} — أو مقاومة ${fmtOhm(pf)}`:`مقاومة ${fmtOhm(pf)}`}
+  return 'الكود ده مش واضح'}
+/* الإضافة والتعديل */
+const kbLines=s=>String(s||'').split('\n').map(x=>x.trim()).filter(Boolean);
+function kbEdit(id,t){const ex=id?(kbAll().find(x=>x.id===id)||kbPending().find(x=>x.id===id)):null;const type=ex?.type||(t==='pend'?'part':t)||'part';const x=ex||{type};
+  const relOpts=kbAll().filter(y=>y.id!==x.id&&y.status!=='pending');
+  const fld=(lbl,id2,v,ph,area,rows)=>`<label class="f span2">${lbl}${area?`<textarea id="${id2}" rows="${rows||3}" placeholder="${ph||''}">${esc(v||'')}</textarea>`:`<input id="${id2}" value="${esc(v||'')}" placeholder="${ph||''}">`}</label>`;
+  const stepsT=a=>(a||[]).map(s=>typeof s==='string'?s:s.t).join('\n');
+  let body='';
+  if(type==='part')body=`<label class="f">النوع<select id="kb_cat">${KB_CATS.map(([k,l])=>`<option value="${k}" ${x.cat===k?'selected':''}>${l}</option>`).join('')}</select></label>${fld('الاسم أو الرقم','kb_ti',x.title,'مثلاً: IRF540N أو بوردة الباور GentleLase')}${fld('وصف قصير','kb_su',x.sub,'موسفت 100V 33A — بيتستخدم في…')}${fld('كلمات للبحث (اختياري)','kb_kw',x.kw,'أسماء تانية أو أرقام بديلة')}${fld('الرجول','kb_pins',x.pins,'G — D — S')}${fld('إزاي تقيسها (كل خطوة في سطر)','kb_meas',stepsT(x.measure),'',1,5)}${fld('القراية وهي سليمة','kb_ok',x.ok)}${fld('القراية وهي تالفة','kb_bad',x.bad)}${fld('أعطال مشهورة','kb_fa',x.faults,'',1,2)}${fld('المواصفات (كل سطر: الاسم: القيمة)','kb_sp',(x.specs||[]).map(s=>s.join(': ')).join('\n'),'أقصى جهد: 100V',1,3)}${fld('البديل','kb_alt',x.alts)}`;
+  else if(type==='fault')body=`${fld('العطل','kb_ti',x.title,'مثلاً: الجهاز بيفصل بعد دقايق من التشغيل')}${fld('الجهاز','kb_dev',x.device,'GentleLase Mini')}${fld('كلمات للبحث / رسايل الخطأ','kb_kw',x.kw,'HV Fault — فصل — تبريد')}${fld('الأعراض','kb_sym',x.symptoms,'',1,2)}${fld('الأسباب المحتملة — من الأكتر للأقل (كل سبب في سطر)','kb_cau',(x.causes||[]).join('\n'),'',1,4)}${fld('خطوات الفحص بالترتيب (كل خطوة في سطر)','kb_st',stepsT(x.steps),'',1,5)}${fld('الحل والقطع اللي غالباً بتتغير','kb_fix',x.fix,'',1,3)}`;
+  else body=`${fld('عنوان الدرس','kb_ti',x.title,'مثلاً: تغيير الفلاش لامب')}${fld('الجهاز','kb_dev',x.device,'GentleLase Mini')}${fld('مقدمة','kb_in',x.intro,'',1,2)}${fld('الخطوات (كل خطوة في سطر)','kb_st',stepsT(x.steps),'',1,7)}`;
+  modal(`<h3>${ex?'تعديل':'إضافة'} ${type==='fault'?'عطل':type==='lesson'?'درس':'قطعة أو بوردة'}</h3><div class="grid g2">${body}
+   ${fld('روابط (داتا شيت PDF — فيديو يوتيوب — Drive) كل رابط في سطر','kb_ln',(x.links||[]).join('\n'),'https://...',1,2)}
+   <label class="f span2">صور (الداتا شيت، القطعة على البوردة، خطوات الشغل)<input type="file" id="kb_im" accept="image/*" multiple>${(x.imgs||[]).length?`<span class="muted small">فيه ${x.imgs.length} صورة — الصور الجديدة بتتضاف عليهم</span>`:''}</label>
+   <label class="f span2">مرتبط بـ (اختياري)<select id="kb_rel" multiple size="4">${relOpts.map(y=>`<option value="${y.id}" ${(x.rel||[]).includes(y.id)?'selected':''}>${kbIco(y)} ${esc(y.title)}</option>`).join('')}</select><span class="muted small">Ctrl + دوسة علشان تختار أكتر من واحد</span></label>
+   ${fld('ملاحظات','kb_no',x.notes,'',1,2)}</div>${kbRev()?'':'<div class="banner info small">اللي هتضيفه هيظهر للكل بعد ما يتراجع ويتعتمد.</div>'}`,async()=>{
+    const g=i=>($('#'+i)?.value||'').trim();const title=g('kb_ti');if(!title){toast('اكتب العنوان');return false}
+    const imgs=[...(x.imgs||[])];for(const f of [...($('#kb_im')?.files||[])].slice(0,8)){try{imgs.push(await compress(f,1000,.6))}catch(e){}}
+    const rec={...(ex&&!ex.viaN?ex:{}),id:ex&&!ex.viaN?ex.id:'kb_'+uid(),kind:'kb',type,title,kw:g('kb_kw'),links:kbLines(g('kb_ln')).filter(u=>/^https?:\/\//i.test(u)),imgs,rel:[...($('#kb_rel')?.selectedOptions||[])].map(o=>o.value),notes:g('kb_no')};
+    delete rec.bi;delete rec.viaN;
+    if(type==='part')Object.assign(rec,{cat:$('#kb_cat').value,sub:g('kb_su'),pins:g('kb_pins'),measure:kbLines(g('kb_meas')),ok:g('kb_ok'),bad:g('kb_bad'),faults:g('kb_fa'),specs:kbLines(g('kb_sp')).map(l=>{const i=l.indexOf(':');return i>0?[l.slice(0,i).trim(),l.slice(i+1).trim()]:[l,'']}),alts:g('kb_alt')});
+    else if(type==='fault')Object.assign(rec,{device:g('kb_dev'),symptoms:g('kb_sym'),causes:kbLines(g('kb_cau')),steps:kbLines(g('kb_st')),fix:g('kb_fix')});
+    else Object.assign(rec,{device:g('kb_dev'),intro:g('kb_in'),steps:kbLines(g('kb_st'))});
+    if(JSON.stringify(rec).length>850000){toast('الصور كتير أو كبيرة — شيل شوية');return false}
+    if(!ex){rec.by=ME.id;rec.byName=pubName();rec.at=new Date().toISOString()}
+    if(kbRev()){rec.status='ok';if(ex?.viaN)rec.srcN=ex.srcN;rec.reviewedBy=ME.id;rec.reviewedByName=pubName();kbPut(rec);KB_ID=rec.id;toast('اتحفظ ✓')}
+    else if(can('policy_edit')){rec.status='pending';kbPut(rec);KB_ID=rec.id;notify(['perm:kb_review'],'إضافة جديدة في مكتبة الصيانة مستنية مراجعتك',`${pubName()} — ${title}`,'kb','');toast('اتبعتت للمراجعة ✓')}
+    else{const n={id:uid(),to:['perm:kb_review'],title:'إضافة جديدة في مكتبة الصيانة مستنية مراجعتك',body:`${pubName()} — ${title}`,v:'kbsub',p:'',ts:Date.now(),by:ME.id,kb:{...rec,status:'pending'}};S.notifs=S.notifs||[];S.notifs.push(n);toast('اتبعتت للمراجعة ✓ — هتظهر للكل بعد ما تتعتمد')}
+    KB_T=type;save();render()})}
+function kbPut(rec){S.policies=S.policies||[];const i=S.policies.findIndex(y=>y.id===rec.id);if(i>=0)S.policies[i]=rec;else S.policies.push(rec)}
+function kbExtra(id){const x=KB_BI.find(y=>y.id===id);if(!x)return;const xt=kbX(id)||{id:'kbx_'+id,kind:'kb',xFor:id,imgs:[],links:[],notes:''};
+  modal(`<h3>📎 ${esc(x.title)} — داتا شيت وصور وملاحظات فريقكم</h3><div class="grid"><label class="f">روابط الداتا شيت أو الفيديو (كل رابط في سطر)<textarea id="kx_ln" rows="2" dir="ltr">${esc((xt.links||[]).join('\n'))}</textarea></label>
+   <label class="f">صور (صفحات الداتا شيت أو القطعة على البوردة)<input type="file" id="kx_im" accept="image/*" multiple>${(xt.imgs||[]).length?`<span class="muted small">فيه ${xt.imgs.length} صورة — <a href="#" id="kx_clr">امسحهم</a></span>`:''}</label>
+   <label class="f">ملاحظات فريقكم<textarea id="kx_no" rows="3">${esc(xt.notes||'')}</textarea></label></div>`,async()=>{
+    let imgs=$('#kx_im').dataset.clr?[]:[...(xt.imgs||[])];for(const f of [...$('#kx_im').files].slice(0,8)){try{imgs.push(await compress(f,1000,.6))}catch(e){}}
+    const rec={...xt,links:kbLines($('#kx_ln').value).filter(u=>/^https?:\/\//i.test(u)),imgs,notes:$('#kx_no').value.trim(),at:new Date().toISOString(),by:ME.id};
+    if(JSON.stringify(rec).length>850000){toast('الصور كتير أو كبيرة');return false}kbPut(rec);save();toast('اتحفظ');render()});
+  $('#kx_clr')?.addEventListener('click',e=>{e.preventDefault();$('#kx_im').dataset.clr='1';toast('هيتمسحوا لما تحفظ')})}
+function kbApprove(id){const x=kbPending().find(y=>y.id===id);if(!x)return;const rec={...x,status:'ok',reviewedBy:ME.id,reviewedByName:pubName()};delete rec.viaN;if(x.viaN){rec.id='kb_'+uid();rec.srcN=x.srcN}
+  kbPut(rec);if(x.viaN){try{S.notifs=(S.notifs||[]).filter(n=>n.id!==x.srcN)}catch(e){}}notify([x.by],'اتعتمدت إضافتك في مكتبة الصيانة ✓',rec.title,'kb','');KB_ID=rec.id;KB_T=rec.type;save();toast('اتعتمد ✓');render()}
+function kbReject(id){const x=kbPending().find(y=>y.id===id);if(!x)return;confirmBox('ترفض الإضافة دي؟',()=>{if(x.viaN){S.settings.kbRejected=[...(S.settings.kbRejected||[]),x.srcN].slice(-300);S.notifs=(S.notifs||[]).filter(n=>n.id!==x.srcN)}else S.policies=(S.policies||[]).filter(y=>y.id!==x.id);
+  notify([x.by],'إضافتك في مكتبة الصيانة ما اتعتمدتش',x.title,'kb','');KB_ID='';save();render()})}
+document.addEventListener('input',e=>{if(e.target.id==='kb_q'){KB_Q=e.target.value;const pos=e.target.selectionStart;render();const i=$('#kb_q');if(i){i.focus();try{i.setSelectionRange(pos,pos)}catch(er){}}}if(e.target.id==='kb_code'){const r=$('#kb_code_r');if(r)r.textContent=kbCode(e.target.value)}});
+document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.rc!=null){KB_RC[+e.target.dataset.rc]=+e.target.value;render()}});
+Object.assign(X9,{
+  kbTab:t=>{KB_T=t.dataset.t;KB_ID='';KB_C='';render()},kbCat:t=>{KB_C=t.dataset.c;render()},kbClr:()=>{KB_Q='';render()},
+  kbOpen:t=>{KB_ID=t.dataset.id;const x=kbAll().find(y=>y.id===KB_ID)||kbPending().find(y=>y.id===KB_ID);if(x&&!KB_Q&&KB_T!=='pend')KB_T=x.type;if(t.dataset.pt){modal(kbDetail(x),null);$('#mOk')?.remove();return}render();setTimeout(()=>{const d=$('#kbDet');if(d&&innerWidth<900)d.scrollIntoView({behavior:'smooth'})},50)},
+  kbEdit:t=>kbEdit(t.dataset.id,t.dataset.t||KB_T),kbExtra:t=>kbExtra(t.dataset.id),kbApprove:t=>kbApprove(t.dataset.id),kbReject:t=>kbReject(t.dataset.id),
+  kbDel:t=>confirmBox('حذف من المكتبة؟',()=>{S.policies=(S.policies||[]).filter(y=>y.id!==t.dataset.id);KB_ID='';save();render()}),
+  kbImg:t=>{modal(`<img src="${t.src}" alt="" style="width:100%;border-radius:8px">`,null);$('#mOk')?.remove()}
+});
+Object.assign(X9,{kbGo:t=>{KB_Q='';KB_ID=t.dataset.id;KB_T='fault';go('kb')}});
+Object.assign(NEED9,{kbEdit:'kb_view',kbExtra:'kb_review',kbApprove:'kb_review',kbReject:'kb_review',kbDel:'kb_review'});
+// رابط من تقرير الصيانة للعطل اللي في المكتبة
+function kbFaultFor(txt){if(!kbOn()||!txt)return null;const t=kbNorm(txt);return KBD().filter(x=>x.type==='fault'&&x.status!=='pending').find(f=>{const ks=kbLines(String(f.kw||'').replace(/[،,—-]/g,'\n')).map(kbNorm).filter(k=>k.length>=3);return ks.some(k=>t.includes(k))})||null}
+
 /* =====================================================================
    قراءة شاشة الجهاز بالصورة + متابعة القراءات + تنبيهات الجهاز
    ===================================================================== */
@@ -10047,6 +10262,9 @@ Object.assign(X9,{wrBig:()=>wrBig(),wrCopy:async()=>{try{await navigator.clipboa
 
 /* ---------- رقم الإصدار وإيه الجديد ---------- */
 const RELEASES=[
+ ['3.18.0','2026-12-23',['📚 مكتبة الصيانة: القطع الإلكترونية وطريقة قياسها (24 قطعة جاهزة) + أعطال الأجهزة + دروس الصيانة — ببحث، وحاسبة ألوان المقاومة وأكواد المكثفات، وإضافات المهندسين بتستنى المراجعة']],
+ ['3.17.0','2026-12-21',['🔀 اختبارات المهندسين: نفس الأسئلة بترتيب مختلف لكل مهندس (والاختيارات كمان) — السؤال الأول عند كل واحد غير التاني']],
+ ['3.16.1','2026-12-21',['🎙️ الكتابة بالصوت بقت أخف ومش بتعلّق السيستم','📝 التقرير والكشف بيتحفظوا لوحدهم وإنت بتكتب — لو السيستم علّق أو الصفحة قفلت، أول ما ترجع يسألك «ترجّع المكتوب؟»']],
  ['3.16.0','2026-12-21',['🧾 إيصال تحصيل للعميل: بعد أي تحصيل (أو من التحصيلات القديمة) تطبعه A4 أو ريسيت، أو تبعته صورة على الواتساب للرقم اللي تختاره — بصلاحية «إيصالات التحصيل»']],
  ['3.15.0','2026-12-21',['🖨️ طباعة الفواتير والتقارير: ورق A4 أو ريسيت (طابعة حرارية 80 أو 58 مم) — تختار من الإعدادات أو السيستم يسألك كل مرة']],
  ['3.14.1','2026-12-20',['🧾 تقرير الصيانة: جدول قطع الغيار والحساب مش بيظهروا لما التقرير مفيهوش قطع ولا تكلفة']],
@@ -10076,7 +10294,7 @@ function whatsNew(){modal(`<h3>🆕 إيه الجديد</h3>${RELEASES.map(([v,d
 Object.assign(X9,{whatsnew:()=>whatsNew()});
 (function(){const st=document.createElement('style');st.textContent='.ver3{display:block;margin:14px auto 0;background:transparent;border:0;color:var(--muted);font:inherit;font-size:.76rem;opacity:.85;cursor:pointer;padding:6px 10px;border-radius:99px}.ver3:hover{background:var(--surface-2)}';document.head.appendChild(st)})();
 
-const SUB_MODS=[['export','تحميل كل البيانات Excel',[]],['partners','الشركاء وتوزيع الأرباح',['partners']],['ico','التحويلات بين الشركات',['ico']],['payrcpt','إيصالات التحصيل للعملاء',[]],['freon','الفريون',['freon']],['sales','المبيعات والمستهلكات والعروض',['psales','orders','offers']],['quotes','عروض الأسعار',['quotes']],['pricelists','قوائم الأسعار وطلباتها أونلاين',['pricelists']],['devscan','قراءة شاشة الجهاز وتحليل بيانات الجهاز',[]],['pricetiers','أسعار خاصة لكل عميل (فئات أسعار)',[]],['homelayout','ترتيب الشاشة الرئيسية للشركة',['home_layout']],['voice','اكتب بصوتك (التقارير والملاحظات بالكلام)',[]],['devices','بيع وإيجار الأجهزة',['devices']],['contracts','عقود الصيانة',['contracts']],['suppliers','الموردين والمشتريات',['suppliers']],['finance','الحسابات والخزينة ورأس المال والآجل',['ar','accounts','capital','treasury','ledger']],['hr','الحضور والإجازات',['hr']],['payroll','المرتبات والمكافآت',['payroll']],['staff','إدارة الموظفين',['custody','meetings','perf','tests','policy','emps']],['weekly','التقارير الدورية',['weekly']],['analytics','التحليلات',['analytics']],['gs','النسخ لجوجل شيت',[]]];
+const SUB_MODS=[['export','تحميل كل البيانات Excel',[]],['partners','الشركاء وتوزيع الأرباح',['partners']],['ico','التحويلات بين الشركات',['ico']],['payrcpt','إيصالات التحصيل للعملاء',[]],['kb','مكتبة الصيانة',['kb']],['freon','الفريون',['freon']],['sales','المبيعات والمستهلكات والعروض',['psales','orders','offers']],['quotes','عروض الأسعار',['quotes']],['pricelists','قوائم الأسعار وطلباتها أونلاين',['pricelists']],['devscan','قراءة شاشة الجهاز وتحليل بيانات الجهاز',[]],['pricetiers','أسعار خاصة لكل عميل (فئات أسعار)',[]],['homelayout','ترتيب الشاشة الرئيسية للشركة',['home_layout']],['voice','اكتب بصوتك (التقارير والملاحظات بالكلام)',[]],['devices','بيع وإيجار الأجهزة',['devices']],['contracts','عقود الصيانة',['contracts']],['suppliers','الموردين والمشتريات',['suppliers']],['finance','الحسابات والخزينة ورأس المال والآجل',['ar','accounts','capital','treasury','ledger']],['hr','الحضور والإجازات',['hr']],['payroll','المرتبات والمكافآت',['payroll']],['staff','إدارة الموظفين',['custody','meetings','perf','tests','policy','emps']],['weekly','التقارير الدورية',['weekly']],['analytics','التحليلات',['analytics']],['gs','النسخ لجوجل شيت',[]]];
 const SUB_TAB={};SUB_MODS.forEach(([k,,tabs])=>tabs.forEach(t=>SUB_TAB[t]=k));
 const BC_NAME='Beam Care Maintenance';
 const BC_LOGO='data:image/webp;base64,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';
@@ -10085,21 +10303,41 @@ function subState(){const x=subX();if(!x)return {on:false,locked:false,grace:fal
   const stop=x.stop===true,locked=stop||today()>lockDay,grace=!locked&&today()>x.until,warn=!locked&&!grace&&left<=n(x.warn??7);return {on:true,x,left,lockDay,locked,grace,warn,stop,mode:stop?'full':(x.mode||'read')}}
 const subLockFull=()=>{if(!ME||isDev(ME))return false;const s=subState();return s.locked&&s.mode==='full'};
 const subRO=()=>{if(!ME||isDev(ME))return false;const s=subState();return s.locked};
+/* ----- حفظ تلقائي للمكتوب في التقرير والكشف (لو السيستم علّق أو الصفحة قفلت المكتوب ما يضيعش) ----- */
+var DR_VIEWS=['new','edit','inspf'];
+const drKey=()=>`pm-draft:${PM_CO||'home'}:${ME?.id||''}:${VIEW}:${PARAM||'new'}`;
+function drFields(){const m=$('#main');if(!m)return [];return [...m.querySelectorAll('input,textarea,select')].filter(e=>e.type!=='file'&&e.type!=='button'&&e.type!=='submit'&&!e.closest('.modal,#modal'))}
+let DR_T=0;
+function drSave(){if(!DR_VIEWS.includes(VIEW)||!ME)return;clearTimeout(DR_T);DR_T=setTimeout(()=>{try{const F=drFields();const vals=F.map((e,i)=>({id:e.id||'',i,v:e.type==='checkbox'||e.type==='radio'?e.checked:e.value}));if(!vals.some(x=>typeof x.v==='string'&&x.v.trim().length>2))return;localStorage.setItem(drKey(),JSON.stringify({at:Date.now(),n:F.length,vals}))}catch(e){}},700)}
+function drClear(k){try{localStorage.removeItem(k||drKey())}catch(e){}}
+function drGet(){try{const d=JSON.parse(localStorage.getItem(drKey())||'null');if(!d||Date.now()-d.at>14*864e5)return null;return d}catch(e){return null}}
+function drRestore(){const d=drGet();if(!d)return;const F=drFields();d.vals.forEach(x=>{const el=(x.id&&document.getElementById(x.id))||F[x.i];if(!el||el.type==='file')return;if(el.type==='checkbox'||el.type==='radio')el.checked=!!x.v;else el.value=x.v});F.forEach(e=>{try{e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}catch(er){}});$('#drBar')?.remove();toast('رجعت المكتوب ✓')}
+function drOffer(){if(!DR_VIEWS.includes(VIEW))return;const d=drGet();if(!d||$('#drBar'))return;const m=$('#main');if(!m)return;
+  const b=document.createElement('div');b.id='drBar';b.className='banner info no-print';b.style.cssText='display:flex;gap:8px;align-items:center;flex-wrap:wrap';
+  b.innerHTML=`<span style="flex:1">📝 فيه كلام كنت كاتبه هنا ومتحفظ (${fdt(new Date(d.at).toISOString())}) — ترجّعه؟</span><button type="button" class="btn pri sm" id="drYes">رجّع المكتوب</button><button type="button" class="btn sm" id="drNo">لأ، ابدأ من جديد</button>`;
+  m.prepend(b);$('#drYes').onclick=drRestore;$('#drNo').onclick=()=>{drClear();b.remove()}}
+document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#main'))drSave()},true);
+document.addEventListener('change',e=>{if(e.target.closest&&e.target.closest('#main'))drSave()},true);
+window.addEventListener('pagehide',()=>{if(DR_VIEWS.includes(VIEW)){clearTimeout(DR_T);try{const F=drFields();const vals=F.map((e,i)=>({id:e.id||'',i,v:e.type==='checkbox'||e.type==='radio'?e.checked:e.value}));if(vals.some(x=>typeof x.v==='string'&&x.v.trim().length>2))localStorage.setItem(drKey(),JSON.stringify({at:Date.now(),n:F.length,vals}))}catch(e){}}});
+var DR_LAST='';
+{const _sR=saveReport;saveReport=async function(){const k=drKey(),v=VIEW;const r=await _sR.apply(this,arguments);if(VIEW!==v)drClear(k);return r}}
+{const _iS=inspSave;inspSave=function(){const k=drKey(),b=INSP_ID;const r=_iS.apply(this,arguments);if(b!==null&&INSP_ID===null)drClear(k);return r}}
 /* ----- اكتب بصوتك 🎙️ (جزء في الباكدج: voice) ----- */
 const VSR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const vOn=()=>!!VSR&&!!ME&&subMod('voice');
 const VMIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
-let VREC=null,VEL=null;
+var VREC=null,VEL=null;
 function vStop(){try{VREC&&VREC.stop()}catch(e){}}
 function vStart(el,btn){
   if(VREC){const same=VEL===el;vStop();if(same)return}
   let r;try{r=new VSR()}catch(e){toast('المتصفح ده مش بيدعم الكتابة بالصوت — جرّب Chrome');return}
   r.lang='ar-EG';r.continuous=true;r.interimResults=true;
   const base=el.value.replace(/\s+$/,'');let fin='',last='';
-  const put=v=>{el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}))};
-  r.onresult=e=>{let mid='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript.trim();if(e.results[i].isFinal)fin+=(fin?' ':'')+t;else mid+=(mid?' ':'')+t}last=mid;put([base,fin,mid].filter(Boolean).join(' '))};
-  r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')toast('اسمح للمتصفح يستخدم المايك من إعدادات الموقع');else if(!['no-speech','aborted'].includes(e.error))toast('وقف التسجيل ('+e.error+')')};
-  r.onend=()=>{btn.classList.remove('on');btn.setAttribute('aria-pressed','false');if(VREC===r){VREC=null;VEL=null}put([base,fin,last].filter(Boolean).join(' '));el.dispatchEvent(new Event('change',{bubbles:true}))};
+  // الكتابة في الخانة بس من غير ما نشغّل باقي الصفحة مع كل كلمة (ده اللي كان بيعلّق السيستم)
+  let tmr=0;const put=(v,fire)=>{if(!document.contains(el)){vStop();return}if(el.value!==v)el.value=v;if(fire){clearTimeout(tmr);tmr=setTimeout(()=>{try{el.dispatchEvent(new Event('input',{bubbles:true}))}catch(e){}},400)}};
+  r.onresult=e=>{try{let mid='',gotFin=false;for(let i=e.resultIndex;i<e.results.length;i++){const t=(e.results[i][0]?.transcript||'').trim();if(!t)continue;if(e.results[i].isFinal){fin+=(fin?' ':'')+t;gotFin=true}else mid+=(mid?' ':'')+t}last=mid;put([base,fin,mid].filter(Boolean).join(' '),gotFin)}catch(er){}};
+  r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')toast('اسمح للمتصفح يستخدم المايك من إعدادات الموقع');else if(e.error==='audio-capture')toast('المايك مش شغال أو مستخدم في برنامج تاني');else if(e.error==='network')toast('الكتابة بالصوت محتاجة نت — كمّل كتابة عادي');else if(!['no-speech','aborted'].includes(e.error))toast('وقف التسجيل')};
+  r.onend=()=>{clearTimeout(tmr);btn.classList.remove('on');btn.setAttribute('aria-pressed','false');if(VREC===r){VREC=null;VEL=null}if(!document.contains(el))return;put([base,fin,last].filter(Boolean).join(' '),false);try{el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}catch(e){}};
   VREC=r;VEL=el;btn.classList.add('on');btn.setAttribute('aria-pressed','true');
   try{r.start()}catch(e){btn.classList.remove('on');VREC=null;VEL=null}
 }

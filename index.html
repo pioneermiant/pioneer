@@ -7280,7 +7280,7 @@ let XR_PRE='';
 
 
 /* ---------- فحص التحديثات ---------- */
-const APP_VER='3.18.0';
+const APP_VER='3.18.1';
 async function checkUpdate(){try{if(location.protocol==='file:')return;const t=await (await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APP_VER='([^']+)'/);if(m&&m[1]!==APP_VER)showUpd(m[1])}catch(e){}}
 function showUpd(v){if(document.getElementById('updBar'))return;const b=document.createElement('div');b.id='updBar';b.style.cssText='position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:80;background:#1d2b45;color:#fff;padding:10px 16px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.25);display:flex;gap:12px;align-items:center;font-weight:600;max-width:92vw';b.innerHTML='<span>🔄 فيه نسخة جديدة من السيستم</span><button type="button" style="background:#2b8fb8;color:#fff;border:0;border-radius:10px;padding:6px 14px;font:inherit;cursor:pointer">حدّث دلوقتي</button>';b.querySelector('button').onclick=()=>{location.replace(location.pathname+'?v='+encodeURIComponent(v)+location.hash)};document.body.appendChild(b)}
 setTimeout(checkUpdate,8000);setInterval(checkUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
@@ -9603,6 +9603,197 @@ const KB_BI=[
   ok:'بيلف بسلاسة وتيار طبيعي',bad:'OL، أو مبيلفش، أو تيار عالي، أو صوت وزرجنة',faults:'الطلمبات بتتزرجن من الوساخة والجير، والمراوح بيبوظ رولمان البلي — والنتيجة سخونية وفصل.',specs:[['المكتوب','الجهد (12V / 24V) والتيار']],alts:'نفس الجهد والمقاس وتدفق أو تيار مساوي أو أعلى.'}
 ];
 
+/* أرقام قطع شائعة — مواصفات مختصرة للمراجعة السريعة (اتأكد دايماً من الداتا شيت) — طريقة القياس من كارت النوع */
+const KB_PN_RAW=`fet|bi_mosfet|IRF540N|موسفت N|100V · 33A · 44mΩ|TO-220: G D S|IRF540, IRF3710
+fet|bi_mosfet|IRFZ44N|موسفت N|55V · 49A · 17.5mΩ|TO-220: G D S|IRF3205, STP55NF06
+fet|bi_mosfet|IRF3205|موسفت N|55V · 110A · 8mΩ|TO-220: G D S|IRFB3206, IRF1405
+fet|bi_mosfet|IRF1405|موسفت N|55V · 169A · 5.3mΩ|TO-220: G D S|IRF3205
+fet|bi_mosfet|IRF3710|موسفت N|100V · 57A · 23mΩ|TO-220: G D S|IRF540N, IRFB4110
+fet|bi_mosfet|IRFB4110|موسفت N|100V · 180A · 4.5mΩ|TO-220: G D S|IRFB4115 (150V)
+fet|bi_mosfet|IRFB4115|موسفت N|150V · 104A · 11mΩ|TO-220: G D S|IRFB4310
+fet|bi_mosfet|IRF640N|موسفت N|200V · 18A · 150mΩ|TO-220: G D S|IRF640
+fet|bi_mosfet|IRF740|موسفت N|400V · 10A · 0.55Ω|TO-220: G D S|IRF840
+fet|bi_mosfet|IRF840|موسفت N|500V · 8A · 0.85Ω|TO-220: G D S|IRF740 (400V)
+fet|bi_mosfet|IRF630|موسفت N|200V · 9A · 0.4Ω|TO-220: G D S|IRF640
+fet|bi_mosfet|IRF530N|موسفت N|100V · 17A · 90mΩ|TO-220: G D S|IRF540N
+fet|bi_mosfet|IRF9540|موسفت P|−100V · −19A · 0.2Ω|TO-220: G D S|IRF5210
+fet|bi_mosfet|IRF9540N|موسفت P|−100V · −23A · 117mΩ|TO-220: G D S|IRF5210
+fet|bi_mosfet|IRF4905|موسفت P|−55V · −74A · 20mΩ|TO-220: G D S|IRF5305 (أصغر)
+fet|bi_mosfet|IRF5305|موسفت P|−55V · −31A · 60mΩ|TO-220: G D S|IRF4905
+fet|bi_mosfet|IRFP460|موسفت N|500V · 20A · 0.27Ω|TO-247: G D S|IRFP460A, IRFP450 (14A)
+fet|bi_mosfet|IRFP450|موسفت N|500V · 14A · 0.4Ω|TO-247: G D S|IRFP460
+fet|bi_mosfet|IRFP250N|موسفت N|200V · 30A · 75mΩ|TO-247: G D S|IRFP260N
+fet|bi_mosfet|IRFP260N|موسفت N|200V · 50A · 40mΩ|TO-247: G D S|IRFP4668 (أقوى)
+fet|bi_mosfet|IRFP2907|موسفت N|75V · 209A · 4.5mΩ|TO-247: G D S|IRFP3077
+fet|bi_mosfet|IRFP4668|موسفت N|200V · 130A · 9.7mΩ|TO-247: G D S|IRFP260N (أضعف)
+fet|bi_mosfet|IRFP150N|موسفت N|100V · 42A · 36mΩ|TO-247: G D S|IRFP064N
+fet|bi_mosfet|FQP30N06L|موسفت N لوجيك|60V · 32A · يشتغل بـ 5V على الجيت|TO-220: G D S|IRLZ44N
+fet|bi_mosfet|IRLZ44N|موسفت N لوجيك|55V · 47A · يشتغل بـ 5V|TO-220: G D S|FQP30N06L
+fet|bi_mosfet|IRL540N|موسفت N لوجيك|100V · 36A|TO-220: G D S|IRLB4132
+fet|bi_mosfet|STP55NF06|موسفت N|60V · 50A · 18mΩ|TO-220: G D S|IRFZ44N
+fet|bi_mosfet|STP75NF75|موسفت N|75V · 80A · 11mΩ|TO-220: G D S|IRFB3207
+fet|bi_mosfet|2SK3878|موسفت N|900V · 9A|TO-3P: G D S|2SK2611
+fet|bi_mosfet|2SK2611|موسفت N|900V · 9A|TO-3P: G D S|2SK3878
+fet|bi_mosfet|2SK2141|موسفت N|600V · 6A|TO-220F: G D S|2SK2645
+fet|bi_mosfet|2SK2645|موسفت N|600V · 9A|TO-220F: G D S|2SK2141
+fet|bi_mosfet|20N60C3 (SPW20N60C3)|موسفت N|650V · 20.7A · 0.19Ω|TO-247: G D S|SPW20N60S5
+fet|bi_mosfet|47N60C3 (SPW47N60C3)|موسفت N|650V · 47A · 70mΩ|TO-247: G D S|IPW60R045
+fet|bi_mosfet|10N60|موسفت N|600V · 10A|TO-220: G D S|FQPF10N60C
+fet|bi_mosfet|12N60|موسفت N|600V · 12A|TO-220: G D S|10N60 (أضعف)
+fet|bi_mosfet|7N60|موسفت N|600V · 7A|TO-220: G D S|8N60
+fet|bi_mosfet|4N60|موسفت N|600V · 4A|TO-220: G D S|5N60
+fet|bi_mosfet|2N7000|موسفت N صغير|60V · 200mA|TO-92: S G D|BS170
+fet|bi_mosfet|BS170|موسفت N صغير|60V · 500mA|TO-92: D G S|2N7000 (ترتيب رجول مختلف)
+fet|bi_mosfet|AO3400|موسفت N SMD|30V · 5.7A|SOT-23|SI2302
+fet|bi_igbt|FGH40N60SMD|IGBT|600V · 40A · فيه دايود|TO-247: G C E|FGH40N60UFD, IKW40N60
+fet|bi_igbt|FGH60N60SMD|IGBT|600V · 60A|TO-247: G C E|FGH40N60 (أضعف)
+fet|bi_igbt|G40N60 (SGH40N60)|IGBT|600V · 40A|TO-247: G C E|FGH40N60
+fet|bi_igbt|IKW40N120|IGBT|1200V · 40A · فيه دايود|TO-247: G C E|FGA40N120
+fet|bi_igbt|FGA25N120|IGBT|1200V · 25A|TO-3P: G C E|H20R1203
+fet|bi_igbt|H20R1203|IGBT|1200V · 20A|TO-247: G C E|FGA25N120
+fet|bi_igbt|GT50J325|IGBT|600V · 50A|TO-3P: G C E|GT60M303
+fet|bi_igbt|IRG4PC50UD|IGBT|600V · 55A · فيه دايود|TO-247: G C E|FGH60N60
+fet|bi_igbt|IRGP4063D|IGBT|600V · 96A|TO-247: G C E|FGH60N60
+tr|bi_bjt|2N2222A|NPN صغير|40V · 600mA|TO-92 (PN2222A): E B C|PN2222A, BC337
+tr|bi_bjt|2N3904|NPN صغير|40V · 200mA|TO-92: E B C|BC547
+tr|bi_bjt|2N3906|PNP صغير|−40V · −200mA|TO-92: E B C|BC557
+tr|bi_bjt|BC547|NPN صغير|45V · 100mA|TO-92: C B E|BC548, 2N3904
+tr|bi_bjt|BC557|PNP صغير|−45V · −100mA|TO-92: C B E|BC558, 2N3906
+tr|bi_bjt|BC337|NPN|45V · 800mA|TO-92: C B E|2N2222A
+tr|bi_bjt|BC327|PNP|−45V · −800mA|TO-92: C B E|S8550
+tr|bi_bjt|C945 (2SC945)|NPN صغير|50V · 150mA|TO-92: E C B|BC547 (ترتيب رجول مختلف)
+tr|bi_bjt|A1015 (2SA1015)|PNP صغير|−50V · −150mA|TO-92: E C B|BC557 (ترتيب رجول مختلف)
+tr|bi_bjt|S8050|NPN|25V · 1.5A|TO-92: E B C|BC337
+tr|bi_bjt|S8550|PNP|−25V · −1.5A|TO-92: E B C|BC327
+tr|bi_bjt|S9013|NPN|25V · 500mA|TO-92: E B C|S8050
+tr|bi_bjt|BD139|NPN متوسط|80V · 1.5A|TO-126: E C B|BD135
+tr|bi_bjt|BD140|PNP متوسط|−80V · −1.5A|TO-126: E C B|BD136
+tr|bi_bjt|TIP31C|NPN باور|100V · 3A|TO-220: B C E|TIP41C
+tr|bi_bjt|TIP32C|PNP باور|−100V · −3A|TO-220: B C E|TIP42C
+tr|bi_bjt|TIP41C|NPN باور|100V · 6A|TO-220: B C E|TIP31C (أضعف)
+tr|bi_bjt|TIP42C|PNP باور|−100V · −6A|TO-220: B C E|TIP32C
+tr|bi_bjt|TIP120|دارلنجتون NPN|60V · 5A|TO-220: B C E|TIP122 (100V)
+tr|bi_bjt|TIP122|دارلنجتون NPN|100V · 5A|TO-220: B C E|TIP120
+tr|bi_bjt|TIP127|دارلنجتون PNP|−100V · −5A|TO-220: B C E|TIP125
+tr|bi_bjt|2N3055|NPN باور|60V · 15A|TO-3: B E والجسم C|MJ15003
+tr|bi_bjt|MJE13003|NPN جهد عالي|400V · 1.5A|TO-126: E C B|MJE13005
+tr|bi_bjt|MJE13005|NPN جهد عالي|400V · 4A|TO-220: B C E|MJE13007
+tr|bi_bjt|MJE13007|NPN جهد عالي|400V · 8A|TO-220: B C E|MJE13009
+tr|bi_bjt|MJE13009|NPN جهد عالي|400V · 12A|TO-220: B C E|MJE13007 (أضعف)
+tr|bi_bjt|13001|NPN جهد عالي صغير|400V · 0.2A|TO-92: E C B (بيختلف حسب المصنّع)|13003
+diode|bi_diode|1N4007|دايود عادي|1A · 1000V|محوري — الشريط كاثود|1N4004 (400V)
+diode|bi_diode|1N4148|دايود إشارة سريع|100V · 200mA|محوري — الشريط كاثود|1N914
+diode|bi_diode|1N5408|دايود عادي|3A · 1000V|محوري — الشريط كاثود|6A10 (6A)
+diode|bi_diode|6A10|دايود عادي|6A · 1000V|محوري — الشريط كاثود|10A10 (10A)
+diode|bi_diode|UF4007|دايود سريع جداً|1A · 1000V · 75ns|محوري — الشريط كاثود|FR107, HER108
+diode|bi_diode|FR107|دايود سريع|1A · 1000V · 500ns|محوري — الشريط كاثود|UF4007
+diode|bi_diode|HER108|دايود سريع جداً|1A · 1000V|محوري — الشريط كاثود|UF4007
+diode|bi_diode|FR207|دايود سريع|2A · 1000V|محوري — الشريط كاثود|UF5408 (3A)
+diode|bi_diode|UF5408|دايود سريع جداً|3A · 1000V|محوري — الشريط كاثود|HER508
+diode|bi_diode|BYV26C|دايود سريع جداً|1A · 600V · 30ns|محوري — الشريط كاثود|UF4005
+diode|bi_diode|MUR460|دايود سريع جداً|4A · 600V|محوري — الشريط كاثود|MUR4100 (1000V)
+diode|bi_diode|MUR1560|دايود سريع جداً|15A · 600V|TO-220: K A|RHRP1560
+diode|bi_diode|RHRP3060|دايود سريع جداً|30A · 600V|TO-220: K A|DSEI30-06A
+diode|bi_diode|1N5819|شوتكي|1A · 40V · سقوط 0.45V|محوري — الشريط كاثود|SS14 (SMD)
+diode|bi_diode|1N5822|شوتكي|3A · 40V|محوري — الشريط كاثود|SR340, SS34
+diode|bi_diode|SR560|شوتكي|5A · 60V|محوري — الشريط كاثود|SB560
+diode|bi_diode|MBR1045|شوتكي مزدوج|10A · 45V|TO-220: A K A (النص كاثود مشترك)|MBR1060
+diode|bi_diode|MBR20100|شوتكي مزدوج|20A · 100V|TO-220: A K A|MBR20100CT
+diode|bi_diode|SS34|شوتكي SMD|3A · 40V|SMA — الشريط كاثود|1N5822
+diode|bi_zener|1N4733A|زينر|5.1V · 1W|محوري — الشريط كاثود|BZX85C5V1
+diode|bi_zener|1N4742A|زينر|12V · 1W|محوري — الشريط كاثود|BZX85C12
+diode|bi_zener|1N4744A|زينر|15V · 1W|محوري — الشريط كاثود|BZX85C15
+diode|bi_zener|1N4746A|زينر|18V · 1W|محوري — الشريط كاثود|BZX85C18
+diode|bi_zener|BZX55C5V1|زينر صغير|5.1V · 0.5W|محوري — الشريط كاثود|1N4733A (1W)
+diode|bi_bridge|KBPC3510|بريدج|35A · 1000V|4 رجول: ~ ~ + −|KBPC5010 (50A)
+diode|bi_bridge|KBPC5010|بريدج|50A · 1000V|4 رجول: ~ ~ + −|KBPC3510 (أضعف)
+diode|bi_bridge|GBU808|بريدج|8A · 800V|خطي: + ~ ~ −|GBU8M
+diode|bi_bridge|GBJ2510|بريدج|25A · 1000V|خطي: + ~ ~ −|GBJ3510
+diode|bi_bridge|KBU810|بريدج|8A · 1000V|خطي: + ~ ~ −|GBU8M
+diode|bi_bridge|DB107|بريدج صغير|1A · 1000V|DIP-4|MB10S (SMD)
+thy|bi_scr|BT136|ترياك|4A · 600V|TO-220: MT1 MT2 G|BTA06
+thy|bi_scr|BT137|ترياك|8A · 600V|TO-220: MT1 MT2 G|BTA08
+thy|bi_scr|BT139|ترياك|16A · 600V|TO-220: MT1 MT2 G|BTA16
+thy|bi_scr|BTA16-600B|ترياك معزول|16A · 600V|TO-220: A1 A2 G|BT139
+thy|bi_scr|BTA41-600B|ترياك|40A · 600V|TOP3: A1 A2 G|BTA40
+thy|bi_scr|BT151|ثايرستور SCR|12A · 500V|TO-220: K A G|TYN612
+thy|bi_scr|TYN612|ثايرستور SCR|12A · 600V|TO-220: K A G|BT151
+reg|bi_78xx|7805 (L7805)|منظم موجب|5V · 1.5A · دخل لحد 35V|TO-220: IN GND OUT|LM340-5
+reg|bi_78xx|7809|منظم موجب|9V · 1.5A|TO-220: IN GND OUT|—
+reg|bi_78xx|7812|منظم موجب|12V · 1.5A|TO-220: IN GND OUT|LM340-12
+reg|bi_78xx|7815|منظم موجب|15V · 1.5A|TO-220: IN GND OUT|—
+reg|bi_78xx|7824|منظم موجب|24V · 1.5A|TO-220: IN GND OUT|—
+reg|bi_78xx|7905|منظم سالب|−5V · 1.5A|TO-220: GND IN OUT|—
+reg|bi_78xx|7912|منظم سالب|−12V · 1.5A|TO-220: GND IN OUT|—
+reg|bi_78xx|78L05|منظم صغير|5V · 100mA|TO-92: OUT GND IN|79L05 سالب
+reg|bi_78xx|LM317T|منظم متغير|1.2–37V · 1.5A|TO-220: ADJ OUT IN|LM350 (3A)
+reg|bi_78xx|LM337T|منظم متغير سالب|−1.2 إلى −37V|TO-220: ADJ IN OUT|—
+reg|bi_78xx|LM350T|منظم متغير|1.2–33V · 3A|TO-220: ADJ OUT IN|LM338 (5A)
+reg|bi_78xx|AMS1117-3.3|منظم LDO|3.3V · 1A|SOT-223: GND/ADJ OUT IN|LM1117
+reg|bi_78xx|AMS1117-5.0|منظم LDO|5V · 1A|SOT-223: GND OUT IN|LM1117-5
+reg|bi_78xx|LM2596|منظم سويتشنج (بك)|دخل لحد 40V · 3A|TO-220-5: VIN OUT GND FB ON|LM2576
+reg|bi_78xx|LM2576|منظم سويتشنج (بك)|دخل لحد 40V · 3A|TO-220-5: VIN OUT GND FB ON|LM2596
+reg|bi_78xx|TL431|منظم مرجعي متغير|2.5–36V · 100mA|TO-92: REF A K (والوش المسطّح قدامك)|KA431, AZ431
+reg|bi_ic|UC3842|كنترولر باور PWM|حد تشغيل 16V/10V · 50%|DIP-8: 1 COMP 2 FB 3 CS 4 RT/CT 5 GND 6 OUT 7 VCC 8 VREF|UC3844 (50%), UC3843 (8.4V)
+reg|bi_ic|UC3843|كنترولر باور PWM|حد تشغيل 8.4V/7.6V|DIP-8: نفس UC3842|UC3845
+reg|bi_ic|UC3844|كنترولر باور PWM|زي 3842 بس أقصى 50% duty|DIP-8: نفس UC3842|UC3842
+reg|bi_ic|UC3845|كنترولر باور PWM|زي 3843 بس أقصى 50% duty|DIP-8: نفس UC3842|UC3843
+reg|bi_ic|TL494|كنترولر PWM|7–40V|DIP-16|KA7500
+reg|bi_ic|SG3525|كنترولر PWM|8–35V|DIP-16|KA3525
+reg|bi_ic|IR2110|درايفر موسفت/IGBT (هاي ولو)|لحد 500V · 2A|DIP-14|IR2113 (600V)
+reg|bi_ic|IR2104|درايفر نص بريدج|لحد 600V|DIP-8|IR2184
+reg|bi_ic|IR2184|درايفر نص بريدج|لحد 600V · 1.9A|DIP-8|IR2104
+reg|bi_ic|TOP245|سويتش باور متكامل|لحد 700V|TO-220-7|TOP246
+reg|bi_ic|VIPer22A|سويتش باور متكامل|730V · 12W|DIP-8|VIPer12A (أصغر)
+reg|bi_ic|TNY266|سويتش باور صغير|700V · حوالي 10W|DIP-8|TNY267
+reg|bi_ic|NE555|تايمر|4.5–16V|DIP-8: 1 GND 2 TRIG 3 OUT 4 RST 5 CV 6 THR 7 DIS 8 VCC|LM555, NE556 (اتنين)
+reg|bi_ic|LM358|أوب أمب مزدوج|3–32V|DIP-8: 1 OUTA 2 −A 3 +A 4 GND 5 +B 6 −B 7 OUTB 8 VCC|LM2904
+reg|bi_ic|LM324|أوب أمب رباعي|3–32V|DIP-14 · 4 VCC · 11 GND|LM2902
+reg|bi_ic|LM393|مقارن مزدوج|2–36V|DIP-8 زي LM358|LM2903
+reg|bi_ic|LM339|مقارن رباعي|2–36V|DIP-14 · 3 VCC · 12 GND|LM2901
+reg|bi_ic|TL072|أوب أمب مزدوج (JFET)|±18V|DIP-8 زي LM358 (4 = −VCC)|TL082
+reg|bi_ic|TL074|أوب أمب رباعي (JFET)|±18V|DIP-14|TL084
+reg|bi_ic|ULN2003|درايفر دارلنجتون 7 قنوات|50V · 500mA لكل قناة|DIP-16|ULN2803 (8 قنوات)
+reg|bi_ic|74HC595|شيفت ريجستر 8 بت|2–6V|DIP-16|74HC164
+reg|bi_ic|CD4017|عداد 10 مخارج|3–15V|DIP-16|—
+reg|bi_ic|CD4060|عداد + أوسيليتور|3–15V|DIP-16|—
+reg|bi_ic|MAX232|محوّل RS232|5V|DIP-16|ST232
+reg|bi_ic|24C02|ذاكرة EEPROM 2Kbit|1.8–5.5V · I2C|DIP-8: 1-3 عنوان 4 GND 5 SDA 6 SCL 7 WP 8 VCC|24C04 (أكبر)
+reg|bi_ic|93C46|ذاكرة EEPROM 1Kbit|SPI (Microwire)|DIP-8|93C56
+reg|bi_ic|ATmega328P|ميكروكنترولر|1.8–5.5V · 32KB|DIP-28: 7 و 20 VCC · 8 و 22 GND|ATmega168
+reg|bi_ic|PIC16F877A|ميكروكنترولر|2–5.5V · 14KB|DIP-40|PIC18F452
+reg|bi_ic|STM32F103C8|ميكروكنترولر ARM|3.3V · 64KB|LQFP-48|—
+reg|bi_opto|PC817|أوبتوكبلر|5000V عزل · CTR 50–600%|DIP-4: 1 A 2 K 3 E 4 C|EL817, LTV817
+reg|bi_opto|EL817|أوبتوكبلر|زي PC817|DIP-4: 1 A 2 K 3 E 4 C|PC817
+reg|bi_opto|TLP521|أوبتوكبلر|زي PC817|DIP-4|PC817
+reg|bi_opto|6N137|أوبتوكبلر سريع (ديجيتال)|10Mbps|DIP-8|HCPL2601
+reg|bi_opto|TLP250|أوبتو درايفر جيت|10–35V · 1.5A خرج|DIP-8: 2 A 3 K 5 GND 6/7 OUT 8 VCC|HCPL3120
+reg|bi_opto|HCPL-3120 (A3120)|أوبتو درايفر جيت|15–30V · 2.5A|DIP-8|TLP250
+reg|bi_opto|MOC3021|أوبتو ترياك|400V (من غير Zero-cross)|DIP-6: 1 A 2 K 4 MT1 6 MT2|MOC3023
+reg|bi_opto|MOC3041|أوبتو ترياك Zero-cross|400V|DIP-6: 1 A 2 K 4 MT1 6 MT2|MOC3063 (600V)
+reg|bi_opto|MOC3063|أوبتو ترياك Zero-cross|600V|DIP-6|MOC3041
+prot|bi_mov|14D471|فاريستور|يشتغل حوالي 470V — لخطوط 230V|رجلين|14D431
+prot|bi_mov|10D561|فاريستور|يشتغل حوالي 560V|رجلين|14D561
+prot|bi_mov|20D471|فاريستور كبير|حوالي 470V — طاقة أعلى|رجلين|14D471 (أصغر)
+sens|bi_ntc|5D-9|NTC حماية من تيار البداية|5Ω · قطر 9مم|رجلين|5D-11
+sens|bi_ntc|10D-9|NTC حماية من تيار البداية|10Ω · قطر 9مم|رجلين|10D-11
+sens|bi_ntc|NTC 10K 3950|حساس حرارة|10kΩ عند 25° · B=3950|رجلين|NTC 10K 3435 (منحنى مختلف)
+sens|bi_ntc|NTC 100K 3950|حساس حرارة|100kΩ عند 25°|رجلين|—
+sens|bi_ntc|LM35|حساس حرارة IC|10mV لكل درجة|TO-92: VCC OUT GND|—
+sens|bi_ntc|DS18B20|حساس حرارة ديجيتال|1-Wire · −55 لـ 125°|TO-92: GND DQ VCC|—
+sens|bi_ntc|KSD301|ترموستات (حماية حرارة)|بيفصل على درجة مكتوبة عليه (مثلاً 60° أو 85°)|طرفين — NC أو NO|نفس الدرجة
+relay|bi_relay|SRD-05VDC-SL-C|ريلاي|ملف 5V · كونتاكت 10A|5 رجول: 2 ملف · COM · NO · NC|JQC-3FF-5V
+relay|bi_relay|SRD-12VDC-SL-C|ريلاي|ملف 12V · كونتاكت 10A|5 رجول|JQC-3FF-12V
+relay|bi_relay|SRD-24VDC-SL-C|ريلاي|ملف 24V · كونتاكت 10A|5 رجول|JQC-3FF-24V
+relay|bi_relay|HF115F-12V|ريلاي|ملف 12V · 16A|حسب الموديل|Finder 40.52
+relay|bi_relay|SSR-40DA|ريلاي سوليد ستيت|تحكم 3–32V DC · حمل 40A AC|4 أطراف: 3 4 تحكم · 1 2 حمل|SSR-25DA (أضعف)
+misc|bi_xtal|كريستالة 16MHz|كريستالة|16.000MHz|رجلين|—
+misc|bi_xtal|كريستالة 8MHz|كريستالة|8.000MHz|رجلين|—
+misc|bi_xtal|كريستالة 32.768kHz|كريستالة ساعة|32.768kHz|رجلين|—`;
+const KB_REF_CAT={bi_mosfet:'fet',bi_igbt:'fet',bi_bjt:'tr',bi_diode:'diode',bi_zener:'diode',bi_bridge:'diode',bi_scr:'thy',bi_78xx:'reg',bi_ic:'reg',bi_opto:'reg',bi_mov:'prot',bi_ntc:'sens',bi_relay:'relay',bi_xtal:'misc'};
+const KB_PN=KB_PN_RAW.split('\n').map(l=>{const [cat,ref,title,kind,spec,pins,alts]=l.split('|');const id='pn_'+title.replace(/[^A-Za-z0-9]+/g,'_');
+  return{id,cat,ref,title,sub:`${kind} — ${spec}`,kw:`${title} ${kind} ${alts||''}`,pins,specs:[['النوع',kind],['أهم المواصفات',spec],['الشكل والرجول',pins]],alts,pn:true}});
+
 /* ===== مكتبة الصيانة: القطع + أعطال الأجهزة + الدروس (ميزة في الباكدج kb) =====
    المحتوى المتضاف بيتخزن في مجموعة policies بمعرّفات kb_ (من غير ما نحتاج نغيّر قواعد قاعدة البيانات)
    والإضافات من غير صلاحية المراجعة بتتبعت «مستنية المراجعة» */
@@ -9615,7 +9806,7 @@ const kbX=id=>KBD().find(x=>x.xFor===id);
 function kbPending(){const docs=KBD().filter(x=>x.status==='pending'&&!x.xFor);const done=new Set(KBD().map(x=>x.srcN).filter(Boolean));
   const ns=(S.notifs||[]).filter(x=>x.v==='kbsub'&&x.kb&&!done.has(x.id)&&!(S.settings.kbRejected||[]).includes(x.id)).map(x=>({...x.kb,id:'n_'+x.id,srcN:x.id,status:'pending',viaN:true}));
   return docs.concat(ns)}
-function kbAll(){const own=KBD().filter(x=>!x.xFor&&x.status!=='pending');const bi=KB_BI.map(x=>({...x,type:'part',bi:true,status:'ok'}));
+function kbAll(){const own=KBD().filter(x=>!x.xFor&&x.status!=='pending');const bi=KB_BI.map(x=>({...x,type:'part',bi:true,status:'ok'})).concat(KB_PN.map(x=>{const g=KB_BI.find(y=>y.id===x.ref)||{};return{...x,type:'part',bi:true,status:'ok',measure:g.measure,ok:g.ok,bad:g.bad,faults:g.faults,rel:[x.ref],notes:`⚠️ المواصفات دي للمراجعة السريعة — اتأكد دايماً من الداتا شيت قبل ما تبدّل. طريقة القياس من كارت «${g.title||''}».`}}));
   const mine=kbPending().filter(x=>kbRev()||x.by===ME?.id);return bi.concat(own,mine)}
 const kbNorm=s=>String(s||'').toLowerCase().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[\u064B-\u0652\u0640]/g,'');
 function kbText(x){const xt=kbX(x.id);return kbNorm([x.title,x.sub,x.kw,x.pins,x.faults,x.device,x.symptoms,x.fix,x.intro,(x.measure||[]).join(' '),(x.steps||[]).map(s=>typeof s==='string'?s:s.t).join(' '),(x.causes||[]).join(' '),(x.specs||[]).map(s=>s.join(' ')).join(' '),xt?.notes].join(' '))}
@@ -9633,7 +9824,7 @@ function viewKb(){if(!kbOn())return '<div class="empty">مش متاحة ليك</
    <div class="row">${kbCanAdd()?`<button class="btn pri" data-act="kbEdit" data-t="${KB_T}">+ ${KB_T==='fault'?'عطل':KB_T==='lesson'?'درس':'قطعة أو بوردة'}</button>`:''}${pend?`<button class="btn" data-act="kbTab" data-t="pend">⏳ مستني مراجعتك (${pend})</button>`:''}</div></div>
    <div class="row" style="background:var(--surface,#fff);border:2px solid var(--brand,#163A6B);border-radius:16px;padding:8px 14px;margin:12px 0;gap:10px;flex-wrap:nowrap"><span style="font-size:1.3rem">🔍</span><input id="kb_q" value="${esc(KB_Q)}" placeholder="دوّر على قطعة أو رقم أو عطل… (IRF540 — مكثف — بيفصل)" style="border:0;background:transparent;font-size:1.05rem;flex:1;min-width:0;box-shadow:none">${KB_Q?`<span class="muted small" style="white-space:nowrap">${all.length} نتيجة</span><button class="btn sm ghost" data-act="kbClr">✕</button>`:''}</div>
    ${KB_Q?'':`<div class="grid g3" style="gap:8px;margin-bottom:10px">${[['part','📦 القطع الإلكترونية'],['fault','🩺 أعطال الأجهزة'],['lesson','🛠️ دروس وشروحات']].map(([k,l])=>`<button class="btn ${KB_T===k?'pri':''}" data-act="kbTab" data-t="${k}" style="padding:12px;display:block"><b>${l}</b><div class="small" style="opacity:.75">${tot(k)} ${k==='part'?'قطعة':k==='fault'?'عطل':'درس'}</div></button>`).join('')}</div>`}
-   ${!KB_Q&&KB_T==='part'?`<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:10px"><button class="btn sm ${!KB_C?'pri':''}" data-act="kbCat" data-c="">الكل</button>${KB_CATS.map(([k,l])=>`<button class="btn sm ${KB_C===k?'pri':''}" data-act="kbCat" data-c="${k}">${l}</button>`).join('')}</div>`:''}
+   ${!KB_Q&&KB_T==='part'?`<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:10px"><button class="btn sm ${!KB_C?'pri':''}" data-act="kbCat" data-c="">الكل</button>${KB_CATS.map(([k,l])=>{const c=kbAll().filter(x=>x.type==='part'&&x.cat===k).length;return `<button class="btn sm ${KB_C===k?'pri':''}" data-act="kbCat" data-c="${k}">${l}${c?` <span class="muted" style="font-size:.75em">${c}</span>`:''}</button>`}).join('')}</div>`:''}
    ${KB_T==='pend'&&!KB_Q?kbPendHTML():`<div class="grid g2" style="align-items:start"><div class="grid" style="gap:8px">${L.length?L.map(card).join(''):`<div class="panel empty">${KB_Q?'مفيش نتايج — جرّب كلمة تانية':KB_T==='part'?'مفيش قطع هنا':'لسه مفيش — دوس «+» وضيف من خبرتكم'}</div>`}
      ${!KB_Q&&KB_T==='part'?kbCalcHTML():''}</div><div id="kbDet" style="position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto">${KB_ID?kbDetail(kbAll().find(x=>x.id===KB_ID)):'<div class="panel empty">اختار حاجة من القايمة علشان تشوف تفاصيلها</div>'}</div></div>`}`}
 function kbPendHTML(){const P=kbPending();if(!P.length)return '<div class="panel empty">مفيش حاجة مستنية المراجعة 👌</div>';
@@ -9650,7 +9841,7 @@ function kbDetail(x){if(!x)return '<div class="panel empty">مش موجود</div
   else if(x.type==='fault'){body=kbSec('👀 الأعراض',x.symptoms?`<div>${esc(x.symptoms)}</div>`:'')+kbSec('🎯 الأسباب المحتملة (من الأكتر للأقل)',(x.causes||[]).length?x.causes.map((c,i,a)=>`<div class="row" style="gap:8px;flex-wrap:nowrap;margin-bottom:4px"><span style="flex:1">${esc(c)}</span><span style="height:8px;border-radius:9px;background:#B98A35;width:${Math.round(140*(a.length-i)/a.length)}px;opacity:${(1-i/(a.length+1)).toFixed(2)}"></span></div>`).join(''):'')
     +kbSec('🔍 خطوات الفحص بالترتيب',kbSteps(x.steps))+kbSec('✅ الحل والقطع اللي غالباً بتتغير',x.fix?`<div>${esc(x.fix)}</div>`:'')}
   else body=kbSec('',x.intro?`<div>${esc(x.intro)}</div>`:'')+kbSec('الخطوات',kbSteps(x.steps));
-  const notes=xt?.notes?kbSec('📝 ملاحظات فريقنا',`<div>${esc(xt.notes)}</div>`):x.notes?kbSec('📝 ملاحظات',`<div>${esc(x.notes)}</div>`):'';
+  const notes=(x.notes?kbSec(x.pn?'':'📝 ملاحظات',`<div class="${x.pn?'muted small':''}">${esc(x.notes)}</div>`):'')+(xt?.notes?kbSec('📝 ملاحظات فريقنا',`<div>${esc(xt.notes)}</div>`):'');
   return `<div class="panel" style="margin:0">${head}${body}${notes}${kbSec('🔗 مرتبط بيه',rel.length?`<div class="row" style="gap:6px;flex-wrap:wrap">${rel.map(r=>`<button class="btn sm" data-act="kbOpen" data-id="${r.id}">${kbIco(r)} ${esc(r.title)}</button>`).join('')}</div>`:'')}
    ${kbSec('📎 الداتا شيت والصور والفيديو',imgs.length||links.length?`<div class="row" style="gap:6px;flex-wrap:wrap">${links.map(kbLinkH).join('')}</div>${imgs.length?`<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">${imgs.map(s=>`<img src="${s}" alt="" data-act="kbImg" style="height:90px;border-radius:10px;border:1px solid var(--line);cursor:zoom-in">`).join('')}</div>`:''}`:'')}
    ${x.status==='pending'&&kbRev()?`<div class="row" style="margin-top:12px"><button class="btn pri" data-act="kbApprove" data-id="${x.id}">✓ اعتمد</button><button class="btn danger" data-act="kbReject" data-id="${x.id}">ارفض</button></div>`:''}
@@ -9698,7 +9889,7 @@ function kbEdit(id,t){const ex=id?(kbAll().find(x=>x.id===id)||kbPending().find(
     else{const n={id:uid(),to:['perm:kb_review'],title:'إضافة جديدة في مكتبة الصيانة مستنية مراجعتك',body:`${pubName()} — ${title}`,v:'kbsub',p:'',ts:Date.now(),by:ME.id,kb:{...rec,status:'pending'}};S.notifs=S.notifs||[];S.notifs.push(n);toast('اتبعتت للمراجعة ✓ — هتظهر للكل بعد ما تتعتمد')}
     KB_T=type;save();render()})}
 function kbPut(rec){S.policies=S.policies||[];const i=S.policies.findIndex(y=>y.id===rec.id);if(i>=0)S.policies[i]=rec;else S.policies.push(rec)}
-function kbExtra(id){const x=KB_BI.find(y=>y.id===id);if(!x)return;const xt=kbX(id)||{id:'kbx_'+id,kind:'kb',xFor:id,imgs:[],links:[],notes:''};
+function kbExtra(id){const x=KB_BI.concat(KB_PN).find(y=>y.id===id);if(!x)return;const xt=kbX(id)||{id:'kbx_'+id,kind:'kb',xFor:id,imgs:[],links:[],notes:''};
   modal(`<h3>📎 ${esc(x.title)} — داتا شيت وصور وملاحظات فريقكم</h3><div class="grid"><label class="f">روابط الداتا شيت أو الفيديو (كل رابط في سطر)<textarea id="kx_ln" rows="2" dir="ltr">${esc((xt.links||[]).join('\n'))}</textarea></label>
    <label class="f">صور (صفحات الداتا شيت أو القطعة على البوردة)<input type="file" id="kx_im" accept="image/*" multiple>${(xt.imgs||[]).length?`<span class="muted small">فيه ${xt.imgs.length} صورة — <a href="#" id="kx_clr">امسحهم</a></span>`:''}</label>
    <label class="f">ملاحظات فريقكم<textarea id="kx_no" rows="3">${esc(xt.notes||'')}</textarea></label></div>`,async()=>{
@@ -10262,6 +10453,7 @@ Object.assign(X9,{wrBig:()=>wrBig(),wrCopy:async()=>{try{await navigator.clipboa
 
 /* ---------- رقم الإصدار وإيه الجديد ---------- */
 const RELEASES=[
+ ['3.18.1','2026-12-23',['📚 مكتبة الصيانة: اتضاف أكتر من 180 رقم قطعة مشهور (موسفت، IGBT، ترانزستورات، دايودات، بريدجات، ترياك، منظمات، كنترولرات باور، درايفرات، أوب أمب، أوبتو، حساسات، ريليهات) — بمواصفاتها ورجولها وبدايلها']],
  ['3.18.0','2026-12-23',['📚 مكتبة الصيانة: القطع الإلكترونية وطريقة قياسها (24 قطعة جاهزة) + أعطال الأجهزة + دروس الصيانة — ببحث، وحاسبة ألوان المقاومة وأكواد المكثفات، وإضافات المهندسين بتستنى المراجعة']],
  ['3.17.0','2026-12-21',['🔀 اختبارات المهندسين: نفس الأسئلة بترتيب مختلف لكل مهندس (والاختيارات كمان) — السؤال الأول عند كل واحد غير التاني']],
  ['3.16.1','2026-12-21',['🎙️ الكتابة بالصوت بقت أخف ومش بتعلّق السيستم','📝 التقرير والكشف بيتحفظوا لوحدهم وإنت بتكتب — لو السيستم علّق أو الصفحة قفلت، أول ما ترجع يسألك «ترجّع المكتوب؟»']],

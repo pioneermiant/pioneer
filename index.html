@@ -1821,6 +1821,22 @@ async function saveReport(){
   writeVerify('r',r);JUST_SAVED=r.id;save();toast(pendNo?'اتحفظ التقرير برقم مؤقت — هياخد رقمه أول ما النت يرجع':'اتحفظ التقرير');go('view',r.id);
 }
 function drawPhotos(){const el=$('#photos');if(!el)return;el.innerHTML=FORM.photos.length?FORM.photos.map((p,i)=>`<figure><img src="${p}" alt="صورة ${i+1}"><button type="button" class="btn sm" data-delphoto="${i}">✕</button></figure>`).join(''):'<span class="muted" style="font-size:.9rem">مفيش صور</span>'}
+
+
+/* العلامة المائية على صور الأصناف (لوجو الشركة + اسمها) */
+const wmOn=()=>!S.settings?.wmOff;
+function wmApply(src){return new Promise(res=>{if(!wmOn()||!src)return res(src);const im=new Image();im.onload=()=>{try{const W=im.width,H=im.height,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.drawImage(im,0,0);
+   const name=(S.settings.company||'').trim();const D=Math.min(W,H);
+   if(name){g.save();g.translate(W/2,H/2);g.rotate(-Math.PI/6);g.font=`700 ${Math.max(11,Math.round(D*0.045))}px Cairo,Tahoma,sans-serif`;g.fillStyle='rgba(255,255,255,.16)';g.strokeStyle='rgba(0,0,0,.10)';g.lineWidth=1;g.textAlign='center';g.textBaseline='middle';
+     const stepX=Math.max(120,g.measureText(name+'   ').width+D*0.12),stepY=Math.max(60,D*0.2),R2=Math.hypot(W,H);for(let y=-R2;y<R2;y+=stepY)for(let x=-R2+((y/stepY)%2?stepX/2:0);x<R2;x+=stepX){g.strokeText('© '+name,x,y);g.fillText('© '+name,x,y)}g.restore()}
+   const done=()=>res(c.toDataURL('image/jpeg',.72));const lg=S.settings.logo||S.settings.appLogo;
+   if(!lg)return done();const L=new Image();L.onload=()=>{try{const lw=D*0.34,lh=lw*L.height/L.width;g.globalAlpha=.22;g.drawImage(L,(W-lw)/2,(H-lh)/2,lw,lh);g.globalAlpha=.75;const sw=D*0.14,sh=sw*L.height/L.width,m=D*0.03;g.fillStyle='rgba(255,255,255,.7)';g.fillRect(W-sw-m*1.6,H-sh-m*1.6,sw+m*1.2,sh+m*1.2);g.globalAlpha=.9;g.drawImage(L,W-sw-m,H-sh-m,sw,sh);g.globalAlpha=1}catch(e){}done()};L.onerror=done;L.src=lg}catch(e){res(src)}};im.onerror=()=>res(src);im.src=src})}
+const WM_SET=new Set();const compressWM=async(f,max,q)=>{const r=await wmApply(await compress(f,max,q));if(wmOn())WM_SET.add(r);return r};
+async function wmOld(){const L=(S.parts||[]).filter(p=>p.photo&&!p.wm);const O=(S.offers||[]).filter(o=>o.photo&&!o.wm);if(!L.length&&!O.length){toast('كل صور الأصناف عليها العلامة بالفعل');return}
+  toast(`بحط العلامة على ${L.length+O.length} صورة…`);for(const p of L){p.photo=await wmApply(p.photo);p.wm=1}for(const o of O){o.photo=await wmApply(o.photo);o.wm=1}save();toast('خلصت ✓ — كل صور الأصناف عليها العلامة');render()}
+document.addEventListener('change',e=>{if(e.target.id!=='s_wm')return;S.settings.wmOff=!e.target.checked;save();toast(e.target.checked?'هتتحط العلامة المائية على أي صورة صنف جديدة':'اتقفلت العلامة المائية')});
+document.addEventListener('click',e=>{if(e.target.id==='s_wm_old'){e.preventDefault();wmOld()}});
+
 function compress(file,max=1000,q=.65){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',q))};im.onerror=rej;im.src=fr.result};fr.onerror=rej;fr.readAsDataURL(file)})}
 function sigPad(key){
   const cv=$('#'+key);if(!cv)return;
@@ -2277,7 +2293,7 @@ function openPartModal(id){
     const _src=srcRead(),_old=id?n(p.qty):0;let _pid=id;
     if(id){if(!varEditApply(p,d))return false;Object.assign(p,d);condQtySave(p)}else{const V=varBlockRead();if(V===false)return false;if(V){varCreate(d,'spare',V,_src);save();toast(`اتضاف «${d.name}» بـ ${V.rows.length} نوع ✓`);render();return}_pid=uid();S.parts.push({id:_pid,code:nextCode('spare'),cat:'spare',...d})}srcApply(_src,_pid,d.name,n(d.qty)-_old,d.buy);save();toast('اتحفظ الصنف');render();
   });
-  $('#p_ph').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{pPhoto=await compress(f,700,.6);$('#p_box').innerHTML=`<figure><img src="${pPhoto}" alt=""></figure>`}catch(_){toast('معرفتش أقرا الصورة')}};if($('#p_phd'))$('#p_phd').onclick=()=>{pPhoto='';$('#p_box').innerHTML=''};
+  $('#p_ph').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{pPhoto=await compressWM(f,700,.6);$('#p_box').innerHTML=`<figure><img src="${pPhoto}" alt=""></figure>`}catch(_){toast('معرفتش أقرا الصورة')}};if($('#p_phd'))$('#p_phd').onclick=()=>{pPhoto='';$('#p_box').innerHTML=''};
   if(id)$('#p_del').onclick=()=>confirmBox(`حذف "${p.name}" من المخزن؟ التقارير القديمة هتفضل زي ما هي.`,()=>{S.parts=S.parts.filter(x=>x.id!==id);save();render()});
   kitEditorBind();if(!id)varBlockBind(['p_qty','p_buy','p_sell'],'p_buy','p_sell');
 }
@@ -3318,6 +3334,7 @@ function viewSettings(){
     <label class="f">رقم فودافون كاش (بيظهر في الفواتير وعروض الأسعار — اختياري)<input id="s_vf" dir="ltr" value="${esc(s.payVf||'')}" placeholder="010xxxxxxxx"></label>
     <label class="f">إنستاباي (رقم أو اسم المستخدم — اختياري)<input id="s_insta" dir="ltr" value="${esc(s.payInsta||'')}" placeholder="name@instapay"></label>
     <div class="grid" style="gap:6px"><span class="muted" style="font-size:.85rem">لوجو التقارير والفواتير (اختياري)</span><div class="row">${s.logo?`<img src="${s.logo}" style="height:44px;border:1px solid var(--line);border-radius:6px;padding:2px;background:#fff" alt="اللوجو">`:''}<label class="btn">اختار صورة اللوجو<input type="file" id="s_logo" accept="image/*" hidden></label>${s.logo?'<button type="button" class="btn ghost" id="s_logo_del">إزالة</button>':''}</div></div>
+    <div class="grid" style="gap:6px;grid-column:1/-1;border:1px dashed var(--line);border-radius:12px;padding:8px 10px"><label class="row" style="gap:6px"><input type="checkbox" id="s_wm" style="width:auto" ${s.wmOff?'':'checked'}> 🛡️ <b>علامة مائية على صور الأصناف</b></label><span class="muted small">أي صورة صنف أو عرض بترفعها، السيستم بيحط عليها لوجو الشركة واسمها لوحده — علشان محدش ياخد صورك ويستخدمها. (لو مفيش لوجو بيتحط الاسم بس)</span><div><button type="button" class="btn sm" id="s_wm_old">حط العلامة على صور الأصناف القديمة</button></div></div>
     ${!subWL()?'<div class="banner info small">السيستم ظاهر دلوقتي باسم Beam Care Maintenance. ظهور السيستم والأبلكيشن باسم شركتك ولوجوها ميزة إضافية — كلّم Beam Care لتفعيلها. (اسم الشركة ولوجو التقارير بيظهروا عادي في التقارير والفواتير.)</div>':''}
     <div class="grid" style="gap:6px;${subWL()?'':'display:none'}"><span class="muted" style="font-size:.85rem">لوجو السيستم — القايمة وأيقونة الأبلكيشن (اختياري${PM_HOME()?'، لو فاضي بيفضل لوجو Pioneer الأصلي':'، لو فاضي بياخد لوجو التقارير'})</span><div class="row">${s.appLogo?`<img src="${s.appLogo}" style="height:44px;border:1px solid var(--line);border-radius:6px;padding:2px;background:#fff" alt="لوجو السيستم">`:''}<label class="btn">اختار صورة<input type="file" id="s_alogo" accept="image/*" hidden></label>${s.appLogo?'<button type="button" class="btn ghost" id="s_alogo_del">إزالة</button>':''}</div></div>
   </div>
@@ -3782,7 +3799,7 @@ function openConsModal(id){
     const _src=srcRead(),_old=id?n(p.qty):0;let _pid=id;
     if(id){if(!varEditApply(p,d))return false;Object.assign(p,d)}else{const V=varBlockRead();if(V===false)return false;if(V){varCreate(d,'cons',V,_src);save();toast(`اتضاف «${d.name}» بـ ${V.rows.length} نوع ✓`);render();return}_pid=uid();S.parts.push({id:_pid,code:nextCode('cons'),...d})}srcApply(_src,_pid,d.name,n(d.qty)-_old,d.buy);save();toast('اتحفظ المنتج');render();
   });
-  $('#cn_ph').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{photo=await compress(f,520,.62);$('#cn_img').innerHTML=`<img src="${photo}" alt="">`}catch(_){toast('معرفتش أقرا الصورة')}};
+  $('#cn_ph').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{photo=await compressWM(f,520,.62);$('#cn_img').innerHTML=`<img src="${photo}" alt="">`}catch(_){toast('معرفتش أقرا الصورة')}};
   $('#cn_sh').onchange=e=>e.target.closest('.toggle').classList.toggle('on',e.target.checked);if(!id)varBlockBind(['cn_q','cn_b','cn_s'],'cn_b','cn_s');
   if(id)$('#cn_del').onclick=()=>confirmBox(`حذف "${p.name}"؟`,()=>{S.parts=S.parts.filter(x=>x.id!==id);save();render()});
 }
@@ -5320,7 +5337,7 @@ function openOffer(id){
     const d={title,desc:$('#of_d').value.trim(),photo,items,from:f,to:t,notifyCount:Math.max(1,parseInt($('#of_n').value)||1),clients:cl,active:$('#of_a')?$('#of_a').checked:true,by:ME.id};
     if(id)Object.assign(o,d);else S.offers.push({id:uid(),createdAt:new Date().toISOString(),...d});save();toast('اتحفظ العرض');render();
   });
-  $('#of_ph').onchange=async e=>{const fl=e.target.files[0];if(!fl)return;try{photo=await compress(fl,700,.65);$('#of_img').innerHTML=`<img src="${photo}" alt="">`}catch(_){}};
+  $('#of_ph').onchange=async e=>{const fl=e.target.files[0];if(!fl)return;try{photo=await compressWM(fl,700,.65);$('#of_img').innerHTML=`<img src="${photo}" alt="">`}catch(_){}};
   $$('input[name=of_c]').forEach(r=>r.onchange=()=>{$('#of_cl').hidden=$('input[name=of_c]:checked').value==='all'});
   if(id)$('#of_del').onclick=()=>confirmBox('حذف العرض؟',()=>{S.offers=S.offers.filter(x=>x.id!==id);save();render()});
 }
@@ -7281,7 +7298,7 @@ let XR_PRE='';
 
 
 /* ---------- فحص التحديثات ---------- */
-const APP_VER='3.19.4';
+const APP_VER='3.19.5';
 async function checkUpdate(){try{if(location.protocol==='file:')return;const t=await (await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APP_VER='([^']+)'/);if(m&&m[1]!==APP_VER)showUpd(m[1])}catch(e){}}
 function showUpd(v){if(document.getElementById('updBar'))return;const b=document.createElement('div');b.id='updBar';b.style.cssText='position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:80;background:#1d2b45;color:#fff;padding:10px 16px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.25);display:flex;gap:12px;align-items:center;font-weight:600;max-width:92vw';b.innerHTML='<span>🔄 فيه نسخة جديدة من السيستم</span><button type="button" style="background:#2b8fb8;color:#fff;border:0;border-radius:10px;padding:6px 14px;font:inherit;cursor:pointer">حدّث دلوقتي</button>';b.querySelector('button').onclick=()=>{location.replace(location.pathname+'?v='+encodeURIComponent(v)+location.hash)};document.body.appendChild(b)}
 setTimeout(checkUpdate,8000);setInterval(checkUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
@@ -9738,7 +9755,7 @@ function plAutoEnsure(){let pl=plAuto();if(!pl){pl={id:uid(),auto:true,createdAt
   pl.on=true;pl.brand={...plBrand(),...(pl.brand?.wa?{wa:pl.brand.wa}:{})};plAutoTick();if(!(pl.items||[]).length){toast('مفيش أصناف ليها سعر بيع لسه');return null}save();return pl.id}
 /* لو سعر الشراء اتغيّر: سعر البيع يمشي بنفس النسبة */
 function plmReprice(){(S.parts||[]).forEach(p=>{if(p.margin==null||isKit(p))return;const b=n(p.buy),ob=n(p.mBuy);if(!(b>0)||b===ob)return;if(ob>0&&n(p.sell)>0){p.sell=plmRound(b*n(p.sell)/ob)}else p.sell=plmRound(b*(1+n(p.margin)/100));p.mBuy=b})}
-(function(){const _sv=save;save=function(){try{if(ME&&isStaff()){plmReprice();plAutoTick()}}catch(e){}return _sv.apply(this,arguments)}})();
+(function(){const _sv=save;save=function(){try{if(WM_SET.size){(S.parts||[]).concat(S.offers||[]).forEach(x=>{if(x&&x.photo&&!x.wm&&WM_SET.has(x.photo))x.wm=1})}}catch(e){}try{if(ME&&isStaff()){plmReprice();plAutoTick()}}catch(e){}return _sv.apply(this,arguments)}})();
 Object.assign(X9,{plmBulk:()=>plmBulk(),plmShare:()=>{const id=plAutoEnsure();if(id)setTimeout(()=>plShare(id),200)},plmImg:()=>{const id=plAutoEnsure();if(id)plSaveImg(id)},plmPdf:()=>{const id=plAutoEnsure();if(id)plPdf(id)}});
 Object.assign(NEED9,{plmBulk:'pl_costs',plmShare:'pricelists',plmImg:'pricelists',plmPdf:'pricelists'});
 
@@ -10640,6 +10657,7 @@ Object.assign(X9,{wrBig:()=>wrBig(),wrCopy:async()=>{try{await navigator.clipboa
 
 /* ---------- رقم الإصدار وإيه الجديد ---------- */
 const RELEASES=[
+ ['3.19.5','2026-12-25',['🛡️ علامة مائية: صور الأصناف والعروض بيتحط عليها لوجو الشركة واسمها لوحدها، ومن الإعدادات تقدر تحطها على الصور القديمة أو تقفلها']],
  ['3.19.4','2026-12-25',['🏢 الشركاء: سطر الشركة بيظهر فيه رأس مال الشركة اللي دفعته (فلوس + بضاعة) والاسم اللي تختاره، وبيدخل في رأس المال الكلي — والبضاعة اللي تختار إنها «من الشركة» بتتحسب لوحدها']],
  ['3.19.3','2026-12-25',['🧪 الفريون: الأسطوانات الصغيرة بقى ليها نوع الجهاز (ميني / برو) — في التعبئة والشراء والجرد، والفاضي بيقل لوحده لما تعبّي نفس النوع','📦 جرد الفريون: تسجيل أسطوانات الكيلو الفاضية والمليانة لكل نوع']],
  ['3.19.2','2026-12-25',['🤝 الصنف ممكن يبقى مقسّم بين الشركاء: تكتب كل شريك جايب كام قطعة في نفس الشاشة والباقي على الشركة','⚙️ من الإعدادات تقدر تخفي اختيار «جايبها مين» من إضافة الأصناف بعد ما تخلص الجرد']],

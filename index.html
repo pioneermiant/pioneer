@@ -1371,7 +1371,7 @@ function viewClinicAccount(){
   </div>`:''}
   ${cp('acc')?`<div class="panel"><h3>المدفوعات</h3>${pays.length?pays.map(p=>`<div class="row between" style="padding:6px 0;border-bottom:1px solid var(--line)"><span>${fd(p.date)} <span class="muted small">— ${esc(p.label)} — ${esc(p.method||'')}</span></span><b class="num">${money(p.amount)}</b></div>`).join(''):'<div class="empty">مفيش مدفوعات مسجلة</div>'}
     <div class="row between" style="padding-top:8px"><span class="muted">إجمالي الزيارات والعقود</span><b class="num">${money(totAll)}</b></div></div>`:''}
-  ${S.settings.phone?`<div class="muted small">لأي استفسار عن الحساب: <span class="num">${esc(S.settings.phone)}</span></div>`:''}`;
+  ${S.settings.phone?`<div class="muted small">لأي استفسار عن الحساب: <span class="num">${PHS(S.settings)}</span></div>`:''}`;
 }
 function openClinicReport(id){
   const r=S.reports.find(x=>x.id===id&&x.clientId===ME.clientId);if(!r)return;
@@ -1395,7 +1395,7 @@ function viewClinic(){
   const devs=(c.devices||[]).map((d,i)=>`<option value="${i}">${esc(d.name)} ${esc(d.model)} — ${esc(d.serial)}${d.branch?' · '+esc(d.branch):''}</option>`).join('');
   return `<div class="grid" style="gap:4px"><h2>طلب صيانة أو زيارة</h2><div class="muted">${esc(c.clinic||c.name||pubName())}</div></div>
   ${clinicTabs()}
-  <div class="banner info">مواعيد العمل من ${fmtH(n(s.workStart))} لـ ${fmtH(n(s.workEnd))}${(s.offDays||[]).length?' (إجازة: '+s.offDays.map(d=>WEEKDAYS[d]).join('، ')+')':''}. كل زيارة حوالي ${n(s.slotHours)} ساعة، والطلبات بتتحجز بالدور حسب وقت الطلب.${s.phone?` للتواصل: <span class="num">${esc(s.phone)}</span>`:''}</div>
+  <div class="banner info">مواعيد العمل من ${fmtH(n(s.workStart))} لـ ${fmtH(n(s.workEnd))}${(s.offDays||[]).length?' (إجازة: '+s.offDays.map(d=>WEEKDAYS[d]).join('، ')+')':''}. كل زيارة حوالي ${n(s.slotHours)} ساعة، والطلبات بتتحجز بالدور حسب وقت الطلب.${s.phone?` للتواصل: <span class="num">${PHS(s)}</span>`:''}</div>
   ${late?`<div class="banner">مواعيد العمل خلصت النهارده — أي طلب دلوقتي هيتحجز من بكره.</div>`:''}
   ${cp('shop')?offerCards(ME.clientId):''}
   ${(()=>{const u=cp('rate')&&unratedReports()[0];return u&&daysTo(u.date)>=-10?`<div class="banner info row between"><span>قيّم زيارة المهندس ${esc(u.engineer||'')} يوم ${fd(u.date)} ⭐</span><button class="btn sm pri" data-act="rateVisit" data-id="${u.id}">قيّم</button></div>`:''})()}
@@ -1893,7 +1893,7 @@ function reportHTML(r){
   <div style="padding:26px 36px 30px">
    <div style="display:flex;justify-content:space-between;align-items:center">
     <div><div style="font-size:32px;font-weight:800;color:${NV};line-height:1.15">تقرير ${esc(r.work||'صيانة')}</div><div style="color:${AC};font-size:15px;font-weight:700;margin-top:4px">${vt?esc(vt):'صيانة / فحص / تركيب / إصلاح'}</div></div>
-    <div style="text-align:left">${logo}${s.phone?`<div style="font-size:14px;color:${MU};margin-top:4px;font-family:Arial;font-weight:700">${esc(s.phone)}</div>`:''}</div>
+    <div style="text-align:left">${logo}${s.phone?`<div style="font-size:14px;color:${MU};margin-top:4px;font-family:Arial;font-weight:700">${PHS(s,'<br>')}</div>`:''}</div>
    </div>
    <div style="display:flex;gap:10px;margin-top:16px">${[['رقم التقرير','#'+pad(r.no)],['التاريخ',fd(r.date)],['المهندس',r.engineer||'—']].map(([k,v])=>`<div style="flex:1;border:1px solid ${LN};border-radius:10px;padding:8px 14px"><div style="color:${MU};font-size:13px">${k}</div><div style="font-weight:800;color:${NV};font-size:16px">${esc(v)}</div></div>`).join('')}</div>
    <div style="display:flex;gap:12px;margin-top:14px">
@@ -2618,6 +2618,7 @@ function openPartSale(kind){
   calc();
 }
 // أرقام الدفع (فودافون كاش / إنستاباي) تحت الفاتورة وعرض السعر
+const PHS=(s,sep=' / ')=>[s&&s.phone,...String((s&&s.phones2)||'').split(/[,،\/\n|]+/)].map(x=>String(x||'').trim()).filter((x,i,A)=>x&&A.indexOf(x)===i).map(esc).join(sep);
 function invPayHTML(MU,LN){const s=S.settings;if(!s.payVf&&!s.payInsta)return '';return `<div style="margin-top:16px;border:1px dashed ${LN};border-radius:12px;padding:10px 16px;color:${MU};font-size:14px;display:flex;gap:18px;flex-wrap:wrap"><b>للدفع بالتحويل:</b>${s.payVf?`<span>فودافون كاش <b dir="ltr" style="font-family:Arial;color:#0f1722">${esc(s.payVf)}</b></span>`:''}${s.payInsta?`<span>إنستاباي <b dir="ltr" style="font-family:Arial;color:#0f1722">${esc(s.payInsta)}</b></span>`:''}</div>`}
 function invoiceHTML(x){
   const s=S.settings,b=buyerOf(x),NV='#1d2b45',SD='#2b8fb8',MU='#4a5565',LN='#d9e0e8',TX='#0f1722',BG='#f1f5f9';
@@ -2635,7 +2636,7 @@ function invoiceHTML(x){
   <div style="padding:26px 36px 30px">
    <div style="display:flex;justify-content:space-between;align-items:center">
     <div><div style="font-size:34px;font-weight:800;color:${NV};line-height:1.1">فاتورة</div><div style="color:${SD};font-size:15px;font-weight:700;margin-top:4px">${psKind(x)==='cons'?'بيع مستهلكات':'بيع قطع غيار'}</div></div>
-    <div style="text-align:left">${logo}${s.phone?`<div style="font-size:14px;color:${MU};margin-top:4px;font-family:Arial;font-weight:700">${esc(s.phone)}</div>`:''}</div>
+    <div style="text-align:left">${logo}${s.phone?`<div style="font-size:14px;color:${MU};margin-top:4px;font-family:Arial;font-weight:700">${PHS(s,'<br>')}</div>`:''}</div>
    </div>
    <div style="display:flex;gap:12px;margin-top:20px">
     ${card('فاتورة إلى',`<div style="font-size:17px;font-weight:800">${esc(b.name||'')}</div>${kv('الفرع',esc(x.branch||''))}${kv('التليفون',x.phone?`<span style="font-family:Arial">${esc(x.phone)}</span>`:'')}${kv('العنوان',esc(x.address||''))}`)}
@@ -3355,6 +3356,7 @@ function viewSettings(){
     <label class="f">اسم الشركة<input id="s_company" value="${esc(s.company)}"></label>
     <label class="f">السطر التاني<input id="s_sub" value="${esc(s.sub)}"></label>
     <label class="f">تليفون الشركة (بيظهر للعيادات وفي التقرير)<input id="s_phone" value="${esc(s.phone)}"></label>
+    <label class="f">أرقام تانية على الفواتير والتقارير (اختياري — افصل بينهم بفاصلة)<input id="s_phones2" dir="ltr" value="${esc(s.phones2||'')}" placeholder="01111111111, 01099999999"></label>
     <label class="f">رقم فودافون كاش (بيظهر في الفواتير وعروض الأسعار — اختياري)<input id="s_vf" dir="ltr" value="${esc(s.payVf||'')}" placeholder="010xxxxxxxx"></label>
     <label class="f">إنستاباي (رقم أو اسم المستخدم — اختياري)<input id="s_insta" dir="ltr" value="${esc(s.payInsta||'')}" placeholder="name@instapay"></label>
     <div class="grid" style="gap:6px"><span class="muted" style="font-size:.85rem">لوجو التقارير والفواتير (اختياري)</span><div class="row">${s.logo?`<img src="${s.logo}" style="height:44px;border:1px solid var(--line);border-radius:6px;padding:2px;background:#fff" alt="اللوجو">`:''}<label class="btn">اختار صورة اللوجو<input type="file" id="s_logo" accept="image/*" hidden></label>${s.logo?'<button type="button" class="btn ghost" id="s_logo_del">إزالة</button>':''}</div></div>
@@ -3425,7 +3427,7 @@ function bindSettings(){
   if(ONLINE)FB.db.doc('meta/counter').get().then(d=>{if(d.exists&&$('#s_no'))$('#s_no').value=d.data().next}).catch(()=>{});
   f.onsubmit=e=>{e.preventDefault();const s=S.settings;
     const ws=Math.max(0,Math.min(23,parseInt($('#s_ws').value)||12)),we=Math.max(ws+1,Math.min(24,parseInt($('#s_we').value)||20));
-    Object.assign(s,{company:$('#s_company').value.trim()||BRAND(),sub:$('#s_sub').value.trim(),phone:$('#s_phone').value.trim(),payVf:($('#s_vf')?.value||'').trim(),payInsta:($('#s_insta')?.value||'').trim(),visitFee:n($('#s_fee').value),deliveryFee:n($('#s_dfee').value),contractVisitFee:n($('#s_cfee').value),showPrices:$('#s_prices').checked,chains:readChainsSettings(),leaveBal:n($('#s_lbal').value),punchRadius:Math.max(50,n($('#s_rad').value)||300),...($('#s_theme')?{theme:$('#s_theme').value}:{}),...($('#s_layout')?{layout:$('#s_layout').value}:{}),officeLoc:parseLoc($('#s_oloc')?.value)||null,officeRadius:Math.max(20,n($('#s_orad').value)||100),officePunch:$('#s_opm').value,punchNeedMission:$('#s_pneed').checked,autoWa:$('#s_awa').checked,vatRate:Math.max(0,n($('#s_vat')?.value)),vatIncluded:$('#s_vati')?.value!=='0',
+    Object.assign(s,{company:$('#s_company').value.trim()||BRAND(),sub:$('#s_sub').value.trim(),phone:$('#s_phone').value.trim(),phones2:($('#s_phones2')?.value||'').trim(),payVf:($('#s_vf')?.value||'').trim(),payInsta:($('#s_insta')?.value||'').trim(),visitFee:n($('#s_fee').value),deliveryFee:n($('#s_dfee').value),contractVisitFee:n($('#s_cfee').value),showPrices:$('#s_prices').checked,chains:readChainsSettings(),leaveBal:n($('#s_lbal').value),punchRadius:Math.max(50,n($('#s_rad').value)||300),...($('#s_theme')?{theme:$('#s_theme').value}:{}),...($('#s_layout')?{layout:$('#s_layout').value}:{}),officeLoc:parseLoc($('#s_oloc')?.value)||null,officeRadius:Math.max(20,n($('#s_orad').value)||100),officePunch:$('#s_opm').value,punchNeedMission:$('#s_pneed').checked,autoWa:$('#s_awa').checked,vatRate:Math.max(0,n($('#s_vat')?.value)),vatIncluded:$('#s_vati')?.value!=='0',
       workStart:ws,workEnd:we,slotHours:Math.max(.5,n($('#s_sh').value)||2),crews:Math.max(1,parseInt($('#s_crews').value)||1),offDays:$$('.s_off').filter(x=>x.checked).map(x=>+x.value),
       methods:$('#s_methods').value.split('\n').map(x=>x.trim()).filter(Boolean),terms:$('#s_terms').value.split('\n').map(x=>x.trim()).filter(Boolean)});
     const no=Math.max(1,parseInt($('#s_no').value)||1);
@@ -5873,7 +5875,7 @@ function inspHTML(x){
   return `<div dir="rtl" style="width:794px;background:#fff;color:#16202b;font-family:Tahoma,'Segoe UI',Arial,sans-serif;font-size:13.5px;line-height:1.55;padding:30px 34px;box-sizing:border-box"><div style="border:2px solid #1b2530;padding:18px 20px">
    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div><div style="font-size:19px;font-weight:700">تقرير كشف على جهاز</div><div style="${lab}">${esc(INSP_PUR[x.purpose]||'')}</div>
     <div style="margin-top:8px;display:flex;gap:18px"><span><span style="${lab}">التاريخ : </span><b>${fd(x.date)}</b></span><span><span style="${lab}">رقم : </span><b style="color:#b1243f;font-size:16px;font-family:Arial,sans-serif">K-${pad(x.no)}</b></span></div></div>
-    <div style="text-align:left">${logo}<div style="direction:ltr;font-family:Arial,sans-serif;font-size:13px;margin-top:4px">${s.logo||!PM_HOME()?esc(s.sub||''):''}</div>${s.phone?`<div style="font-size:12px;color:#5b6876">${esc(s.phone)}</div>`:''}</div></div>
+    <div style="text-align:left">${logo}<div style="direction:ltr;font-family:Arial,sans-serif;font-size:13px;margin-top:4px">${s.logo||!PM_HOME()?esc(s.sub||''):''}</div>${s.phone?`<div style="font-size:12px;color:#5b6876">${PHS(s)}</div>`:''}</div></div>
    <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 24px;margin-top:12px">${kv('العميل',c.name)}${kv('المسؤول',c.sub)}${kv('التليفون',c.phone)}${kv('العنوان',c.address)}${kv('المهندس',x.byName)}${kv('الفرع / المكان',x.branch)}</div>
    <div style="font-weight:700;margin-top:14px;margin-bottom:4px">بيانات الجهاز</div>
    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px 18px">${kv('الماركة',d.brand)}${kv('النوع',d.name)}${kv('الموديل',d.model)}${kv('السيريال',d.serial)}${kv('سنة الصنع',d.year)}${kv('المنشأ',d.origin)}${kv('عداد النبضات',d.pulses)}${kv('السوفت وير',d.sw)}</div>
@@ -7036,7 +7038,7 @@ function docShell(title,sub,meta,body){const s=S.settings;const lg=brandLogo();
   <div style="height:8px;background:linear-gradient(90deg,${DOC_NV} 0 70%,${DOC_AC} 70% 100%)"></div><div style="padding:24px 36px 28px">
   <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:14px;border-bottom:2px solid ${DOC_NV}"><div><div style="font-size:28px;font-weight:800;color:${DOC_NV}">${title}</div>${sub?`<div style="color:${DOC_AC};font-weight:700;margin-top:2px">${sub}</div>`:''}${meta?`<div style="color:${DOC_MU};font-size:14px;margin-top:2px">${meta}</div>`:''}</div>${lg?`<img src="${lg}" style="height:50px;max-width:200px;object-fit:contain" alt="">`:`<b style="font-size:24px;color:${DOC_NV}">${esc(s.company)}</b>`}</div>
   ${body}
-  <div style="margin-top:24px;padding-top:10px;border-top:1px solid ${DOC_LN};display:flex;justify-content:space-between;font-size:12.5px;color:${DOC_MU}"><span>اتطبع ${fdt(new Date().toISOString())}</span><b style="color:${DOC_NV}">${esc(BRAND())}${s.phone?' · <span style="font-family:Arial">'+esc(s.phone)+'</span>':''}</b></div>
+  <div style="margin-top:24px;padding-top:10px;border-top:1px solid ${DOC_LN};display:flex;justify-content:space-between;font-size:12.5px;color:${DOC_MU}"><span>اتطبع ${fdt(new Date().toISOString())}</span><b style="color:${DOC_NV}">${esc(BRAND())}${s.phone?' · <span style="font-family:Arial">'+PHS(s)+'</span>':''}</b></div>
   </div></div>`}
 const docSec=(t,body)=>`<div style="margin-top:20px"><div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><span style="font-size:16px;font-weight:800;color:${DOC_NV}">${t}</span><span style="flex:1;height:1px;background:${DOC_LN}"></span></div>${body}</div>`;
 const docGrid=items=>`<div style="display:grid;grid-template-columns:1fr 1fr;column-gap:32px">${items.filter(x=>x[1]!=null&&x[1]!=='').map(([k,v])=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid ${DOC_LN}"><span style="color:${DOC_MU}">${k}</span><b style="text-align:left">${v}</b></div>`).join('')}</div>`;
@@ -7069,7 +7071,7 @@ function contractHTML(k){
   const dev=k.serial?(clientDevices(c).find(d=>d.serial===k.serial)||{name:k.devName,serial:k.serial}):null;
   const paid=paidOf('contract',k),bal=balOf('contract',k);
   return docShell('عقد صيانة',k.devName||(dev?devLabel(dev):'كل الأجهزة'),`من ${fd(k.start)} لحد ${fd(k.end)}`,
-   docSec('الطرف الأول',docGrid([['الشركة',esc(BRAND())],['التليفون',s.phone?`<span style="font-family:Arial">${esc(s.phone)}</span>`:'']]))+
+   docSec('الطرف الأول',docGrid([['الشركة',esc(BRAND())],['التليفون',s.phone?`<span style="font-family:Arial">${PHS(s)}</span>`:'']]))+
    docSec('الطرف التاني (العميل)',docGrid([['العيادة',esc(cName(c))],['المسؤول',esc(cSub(c)||'')],['الفرع',esc(k.branch||'')],['التليفون',`<span style="font-family:Arial">${esc(br?.phone||c.phone||'')}</span>`]])+((br?.address||c.address)?`<div style="padding:6px 0;border-bottom:1px solid ${DOC_LN}"><span style="color:${DOC_MU}">العنوان</span> <b>${esc(br?.address||c.address)}</b></div>`:''))+
    docSec('الجهاز',docGrid(dev?[['الجهاز',esc(devLabel(dev))],['الرقم المسلسل',`<span style="font-family:Arial">${esc(dev.serial||'')}</span>`],['نوع التبريد',esc(COOL[dev.cool]||'')],['تاريخ التشغيل',dev.opDate?fd(dev.opDate):'']]:[['الأجهزة','كل أجهزة '+(k.branch?'الفرع':'العيادة')]]))+
    docSec('بنود العقد',docGrid([['مدة العقد',`من ${fd(k.start)} لحد ${fd(k.end)}`],['عدد الزيارات',k.visits?k.visits+' زيارة':'—'],['قطع الغيار',k.partsCovered?'داخل قيمة العقد':'على حساب العميل'],['الزيارة الطارئة خارج العقد',money(s.contractVisitFee||s.visitFee)]])+(k.details||k.notes?`<div style="white-space:pre-wrap;margin-top:8px;background:#f6f8fb;border-radius:8px;padding:10px 14px">${esc(k.details||k.notes)}</div>`:''))+
@@ -7328,7 +7330,7 @@ let XR_PRE='';
 
 
 /* ---------- فحص التحديثات ---------- */
-const APP_VER='3.25.1';
+const APP_VER='3.25.2';
 async function checkUpdate(){try{if(location.protocol==='file:')return;const t=await (await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APP_VER='([^']+)'/);if(m&&m[1]!==APP_VER)showUpd(m[1])}catch(e){}}
 function showUpd(v){if(document.getElementById('updBar'))return;const b=document.createElement('div');b.id='updBar';b.style.cssText='position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:80;background:#1d2b45;color:#fff;padding:10px 16px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.25);display:flex;gap:12px;align-items:center;font-weight:600;max-width:92vw';b.innerHTML='<span>🔄 فيه نسخة جديدة من السيستم</span><button type="button" style="background:#2b8fb8;color:#fff;border:0;border-radius:10px;padding:6px 14px;font:inherit;cursor:pointer">حدّث دلوقتي</button>';b.querySelector('button').onclick=()=>{location.replace(location.pathname+'?v='+encodeURIComponent(v)+location.hash)};document.body.appendChild(b)}
 setTimeout(checkUpdate,8000);setInterval(checkUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
@@ -8738,7 +8740,7 @@ function quoteHTML(q){
   <div style="padding:26px 36px 30px">
    <div style="display:flex;justify-content:space-between;align-items:center">
     <div><div style="font-size:34px;font-weight:800;color:${NV};line-height:1.1">عرض أسعار</div><div style="color:${SD};font-size:15px;font-weight:700;margin-top:4px">${esc(s.company||BRAND())}</div></div>
-    <div style="text-align:left">${logo}${s.phone?`<div style="font-size:14px;color:${MU};margin-top:4px;font-family:Arial;font-weight:700">${esc(s.phone)}</div>`:''}</div>
+    <div style="text-align:left">${logo}${s.phone?`<div style="font-size:14px;color:${MU};margin-top:4px;font-family:Arial;font-weight:700">${PHS(s,'<br>')}</div>`:''}</div>
    </div>
    <div style="display:flex;gap:12px;margin-top:20px">
     ${card('مقدَّم إلى',`<div style="font-size:17px;font-weight:800">${esc(w.name||'السادة العملاء')}</div>${kv('التليفون',w.phone?`<span style="font-family:Arial">${esc(w.phone)}</span>`:'')}`)}
@@ -8751,7 +8753,7 @@ function quoteHTML(q){
    ${qAllQty(q)&&qTotal(q)>0?`<div style="display:flex;justify-content:flex-start;margin-top:14px"><div style="background:${NV};color:#fff;border-radius:12px;padding:10px 22px;font-size:17px;font-weight:800">الإجمالي: ${money(qTotal(q))}</div></div>`:''}
    ${q.note?`<div style="margin-top:18px;background:${BG};border:1px solid ${LN};border-radius:12px;padding:12px 18px"><div style="font-size:13px;color:${SD};font-weight:700">ملاحظات</div><div style="white-space:pre-wrap">${esc(q.note)}</div></div>`:''}
    ${invPayHTML(MU,LN)}
-   <div style="margin-top:22px;padding-top:12px;border-top:1px solid ${LN};display:flex;justify-content:space-between;color:${MU};font-size:13px"><span>${esc(s.company||BRAND())}${s.address?' — '+esc(s.address):''}</span><span style="font-family:Arial">${esc(s.phone||'')}</span></div>
+   <div style="margin-top:22px;padding-top:12px;border-top:1px solid ${LN};display:flex;justify-content:space-between;color:${MU};font-size:13px"><span>${esc(s.company||BRAND())}${s.address?' — '+esc(s.address):''}</span><span style="font-family:Arial">${PHS(s)}</span></div>
   </div></div>`;
 }
 function viewQuotes(){
@@ -9663,7 +9665,7 @@ function receiptHTML(kind,x,mm){const s=S.settings,W=mm===58?184:272,fs=mm===58?
   const hr='<div style="border-top:1px dashed #000;margin:6px 0"></div>';let title,meta,who,lines=[],extra='',tot,paid,bal,disc=0,fee=0,qr='';
   if(kind==='pay'){const I=payInfo(x);title='إيصال استلام';meta=`#${pad(payNo(x))} · ${fd(x.date)}`;who=[I.name,I.person].filter(Boolean);
     extra=`<div style="text-align:center;font-size:${fs+8}px;font-weight:800;margin:4px 0">${money(x.amount)}</div>${I.refL?`<div><b>وذلك عن:</b> ${esc(I.refL)}</div>`:''}<div><b>طريقة الدفع:</b> ${esc(x.method||'—')}</div><div><b>استلمها:</b> ${esc(userName(x.by)||'—')}</div>${I.left!=null?`<div><b>${I.left>0.009?'الباقي: '+money(I.left):'مسدد بالكامل ✓'}</b></div>`:''}`;
-    return `<div dir="rtl" style="width:${W}px;margin:0 auto;font-family:Tahoma,Arial,sans-serif;font-size:${fs}px;line-height:1.5;color:#000"><div style="text-align:center">${lg?`<img src="${lg}" style="max-height:${mm===58?40:54}px;max-width:80%;filter:grayscale(1)" alt="">`:`<b style="font-size:${fs+5}px">${esc(BRAND())}</b>`}${s.phone?`<div dir="ltr">${esc(s.phone)}</div>`:''}</div>${hr}<div style="text-align:center;font-weight:800;font-size:${fs+3}px">${title}</div><div style="text-align:center">${meta}</div>${hr}<div><b>استلمنا من:</b> ${esc(who.join(' — '))}</div>${extra}${hr}<div style="text-align:center">شكراً لتعاملكم معانا</div><div style="text-align:center;font-size:${fs-2}px">${fdt(new Date().toISOString())}</div><div style="height:14px"></div></div>`}
+    return `<div dir="rtl" style="width:${W}px;margin:0 auto;font-family:Tahoma,Arial,sans-serif;font-size:${fs}px;line-height:1.5;color:#000"><div style="text-align:center">${lg?`<img src="${lg}" style="max-height:${mm===58?40:54}px;max-width:80%;filter:grayscale(1)" alt="">`:`<b style="font-size:${fs+5}px">${esc(BRAND())}</b>`}${s.phone?`<div dir="ltr">${PHS(s,'<br>')}</div>`:''}</div>${hr}<div style="text-align:center;font-weight:800;font-size:${fs+3}px">${title}</div><div style="text-align:center">${meta}</div>${hr}<div><b>استلمنا من:</b> ${esc(who.join(' — '))}</div>${extra}${hr}<div style="text-align:center">شكراً لتعاملكم معانا</div><div style="text-align:center;font-size:${fs-2}px">${fdt(new Date().toISOString())}</div><div style="height:14px"></div></div>`}
   if(kind==='ps'){const b=buyerOf(x);title=psKind(x)==='cons'?'فاتورة مستهلكات':'فاتورة قطع غيار';meta=`#${pad(x.no)} · ${fd(x.date)}`;who=[b.clinic||b.name,b.clinic&&b.name&&b.clinic!==b.name?b.name:'',b.phone].filter(Boolean);
     lines=(x.lines||[]).map(l=>({name:l.name,qty:n(l.qty),price:n(l.price)}));disc=n(x.discount);tot=totOf('psale',x);paid=paidOf('psale',x);bal=balOf('psale',x);try{qr=qrData(verifyUrl('i',x.id))}catch(e){}}
   else{const c=client(x.clientId)||{};title='تقرير صيانة';meta=`#${pad(x.no)} · ${fd(x.date)}`;who=[cName(c),x.branch||'',c.phone||''].filter(Boolean);
@@ -9673,7 +9675,7 @@ function receiptHTML(kind,x,mm){const s=S.settings,W=mm===58?184:272,fs=mm===58?
   const money0=v=>Math.round(n(v)*100)/100;const hasMoney=n(tot)>0.009||lines.some(l=>l.price>0)||fee>0;
   return `<div dir="rtl" style="width:${W}px;margin:0 auto;font-family:Tahoma,Arial,sans-serif;font-size:${fs}px;line-height:1.5;color:#000">
    <div style="text-align:center">${lg?`<img src="${lg}" style="max-height:${mm===58?40:54}px;max-width:80%;filter:grayscale(1)" alt="">`:`<b style="font-size:${fs+5}px">${esc(BRAND())}</b>`}
-    ${s.phone?`<div dir="ltr">${esc(s.phone)}</div>`:''}${s.address?`<div>${esc(s.address)}</div>`:''}</div>${hr}
+    ${s.phone?`<div dir="ltr">${PHS(s,'<br>')}</div>`:''}${s.address?`<div>${esc(s.address)}</div>`:''}</div>${hr}
    <div style="text-align:center;font-weight:800;font-size:${fs+3}px">${title}</div><div style="text-align:center">${meta}</div>${hr}
    ${who.length?`<div><b>${esc(who[0])}</b></div>${who.slice(1).map(w=>`<div>${esc(w)}</div>`).join('')}${hr}`:''}
    ${extra?extra+hr:''}
@@ -9702,7 +9704,7 @@ function payRcptHTML(p){const I=payInfo(p),s=S.settings,lg=brandLogo(),NV='#1d2b
   return `<div dir="rtl" style="width:794px;background:#fff;color:#111827;font-family:Tahoma,'Segoe UI',Arial,sans-serif;font-size:16px;line-height:1.7;box-sizing:border-box">
   <div style="height:8px;background:linear-gradient(90deg,${NV} 0 70%,${AC} 70% 100%)"></div><div style="padding:28px 40px 30px">
   <div style="display:flex;justify-content:space-between;align-items:center"><div><div style="font-size:32px;font-weight:800;color:${NV};line-height:1.1">إيصال استلام</div><div style="color:${AC};font-weight:700;margin-top:4px">رقم <span style="font-family:Arial">#${pad(payNo(p))}</span> · ${fd(p.date)}</div></div>
-   <div style="text-align:left">${lg?`<img src="${lg}" style="height:56px;max-width:210px;object-fit:contain" alt="">`:`<b style="font-size:24px;color:${NV}">${esc(BRAND())}</b>`}${s.phone?`<div style="color:${MU};font-family:Arial;font-weight:700;margin-top:4px">${esc(s.phone)}</div>`:''}</div></div>
+   <div style="text-align:left">${lg?`<img src="${lg}" style="height:56px;max-width:210px;object-fit:contain" alt="">`:`<b style="font-size:24px;color:${NV}">${esc(BRAND())}</b>`}${s.phone?`<div style="color:${MU};font-family:Arial;font-weight:700;margin-top:4px">${PHS(s,'<br>')}</div>`:''}</div></div>
   <div style="margin-top:22px;background:#f1f5f9;border:1px solid ${LN};border-radius:16px;padding:18px 22px;display:flex;justify-content:space-between;align-items:center;gap:20px">
    <div><div style="color:${MU};font-size:14px">استلمنا من</div><div style="font-size:22px;font-weight:800">${esc(I.name)}</div>${I.person?`<div style="color:${MU}">${esc(I.person)}</div>`:''}</div>
    <div style="text-align:left"><div style="color:${MU};font-size:14px">مبلغ وقدره</div><div style="font-size:34px;font-weight:800;color:${NV};font-family:Arial">${money(p.amount)}</div></div></div>
@@ -10852,7 +10854,7 @@ Object.assign(X9,{wrBig:()=>wrBig(),wrCopy:async()=>{try{await navigator.clipboa
   wrShare:()=>openWa('','اطلب خدمتك من '+BRAND()+' أونلاين من هنا:\n'+webReqUrl()),wrPosterDl:async()=>{await loadQR();if(!window.qrcode)return toast('جرب تاني');wrDownload(await wrPoster(),'QR-'+BRAND()+'.png')}});
 
 /* ---------- رقم الإصدار وإيه الجديد ---------- */
-const RELEASES=[['3.25.1','2027-01-01',['الفاتورة: اتشال جزء المرتب اللي كان بيطلع غلط تحت الإجمالي','عمود الضمان وشروطه بيظهروا بس لو فيه صنف عليه ضمان']],['3.25.0','2026-12-31',['تحويل بضاعة بين الشركات: الصنف بيتربط بنفس الصنف عندك بدل ما يتعمل صنف جديد من غير سعر','المرتجع للمخزن بيرجع على نفس الصنف ونفس القسم','الصور: بتتنقل مرة واحدة بعد ما البيانات تحمّل']],['3.24.1','2026-12-31',['رجوع شكل الموبايل زي ما كان']],['3.24.0','2026-12-31',['الفاتورة: اكتب أي حرف من اسم الصنف أو الكود ويطلعلك على طول — أو اعمل سكان للباركود/QR','الشركة اللي نشاطها «مستهلكات بس» مش هيظهر عندها أي حاجة تخص الصيانة أو قطع الغيار — واللي «صيانة بس» مش هيظهر عندها المستهلكات','شاشة الـ QR بقت مظبوطة على الموبايل']],['3.23.1','2026-12-30',['الصورة بتتحط على كل مقاسات وأحجام الصنف — والأصناف القديمة كمان','صفحة طلب العميل: المنتجات كلها جنب بعض من غير أقسام','لو العميل ثبّت الأبلكيشن من صفحة الطلب، بيفتح على صفحة الطلب على طول']],
+const RELEASES=[['3.25.2','2027-01-01',['تقدر تضيف أكتر من رقم تليفون يظهر على الفواتير والتقارير (من الإعدادات)']],['3.25.1','2027-01-01',['الفاتورة: اتشال جزء المرتب اللي كان بيطلع غلط تحت الإجمالي','عمود الضمان وشروطه بيظهروا بس لو فيه صنف عليه ضمان']],['3.25.0','2026-12-31',['تحويل بضاعة بين الشركات: الصنف بيتربط بنفس الصنف عندك بدل ما يتعمل صنف جديد من غير سعر','المرتجع للمخزن بيرجع على نفس الصنف ونفس القسم','الصور: بتتنقل مرة واحدة بعد ما البيانات تحمّل']],['3.24.1','2026-12-31',['رجوع شكل الموبايل زي ما كان']],['3.24.0','2026-12-31',['الفاتورة: اكتب أي حرف من اسم الصنف أو الكود ويطلعلك على طول — أو اعمل سكان للباركود/QR','الشركة اللي نشاطها «مستهلكات بس» مش هيظهر عندها أي حاجة تخص الصيانة أو قطع الغيار — واللي «صيانة بس» مش هيظهر عندها المستهلكات','شاشة الـ QR بقت مظبوطة على الموبايل']],['3.23.1','2026-12-30',['الصورة بتتحط على كل مقاسات وأحجام الصنف — والأصناف القديمة كمان','صفحة طلب العميل: المنتجات كلها جنب بعض من غير أقسام','لو العميل ثبّت الأبلكيشن من صفحة الطلب، بيفتح على صفحة الطلب على طول']],
  ['3.23.0','2026-12-30',['صورة أي مقاس بتتحط لوحدها على كل مقاسات نفس المنتج (إلا المقاس اللي ليه صورته)','صفحة الطلب عند العميل بقت كروت بالصور زي المخزن، والمقاسات في كارت واحد','اللوكيشن (أو العنوان) وميعاد التوصيل بقوا لازم في الطلب','طباعة قائمة الأسعار بقت كتالوج كروت بالصور (وفيه اختيار الجدول)']],
 ['3.22.2','2026-12-27',['🖼️ صورة قائمة الأسعار بقت صفحات A4 منظمة (جدول بالصورة والاسم والوحدة والسعر، متقسم بالفئات، ورقم الصفحة) بدل صورة طويلة — والـ PDF نفس الصفحات']],
  ['3.22.1','2026-12-26',['📦 العميل مش هيقدر يطلب أكتر من الكمية الموجودة في المخزن، والصنف اللي خلص بيظهر «خلصان» ومش بيتطلب']],

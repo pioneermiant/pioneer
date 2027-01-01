@@ -1036,13 +1036,13 @@ async function initOnline(cfg){
     }catch(e){toast(fbErr(e));render()}
   });
 }
-function stopListeners(){dsStop();UNSUB.forEach(f=>{try{f()}catch(e){}});UNSUB=[];SYNCED={};S=Object.assign(emptyState(),{settings:S?.settings||emptyState().settings})}
+function stopListeners(){window.SUB_OK=false;window._WC_DONE=0;PERSIST_WAIT=false;dsStop();UNSUB.forEach(f=>{try{f()}catch(e){}});UNSUB=[];SYNCED={};S=Object.assign(emptyState(),{settings:S?.settings||emptyState().settings})}
 function startListeners(){
   const L=(q,fn)=>UNSUB.push(q.onSnapshot(fn,e=>toast('مشكلة مزامنة: '+fbErr(e))));
   L(FB.db.doc('meta/nav'),d=>{S.nav=d.exists?d.data():null;liveRender()});
   L(FB.db.doc('meta/home'),d=>{S.homeCfg=d.exists?d.data():null;liveRender()});
   L(FB.db.doc('meta/jobs'),d=>{S.jobs=d.exists?d.data():null;try{deptsApply()}catch(e){}liveRender()});
-  L(FB.db.doc('meta/sub'),d=>{S.sub=d.exists?d.data():null;liveRender()});
+  L(FB.db.doc('meta/sub'),d=>{S.sub=d.exists?d.data():null;window.SUB_OK=true;try{webCatOnce()}catch(e){}liveRender()});
   if(!isClinic())L(FB.db.doc('meta/gs'),d=>{S.gsCfg=d.exists?d.data():null;GS_LOADED=true;try{gsFullReqCheck()}catch(e){}try{if(!S.gsCfg&&S.settings?.gs?.url&&isOwnerU(ME))gsWriteCfg(S.settings.gs)}catch(e){}});
   L(FB.db.doc('meta/settings'),d=>{if(d.exists)S.settings={...DEFAULT_SETTINGS,...d.data()};SYNCED.settings=JSON.stringify(S.settings);dsEpochCheck();liveRender()});
   if(isClinic()){
@@ -1082,6 +1082,7 @@ async function persistOnline(){
   const cols=isClinic()?[]:SUBS.filter(c=>c!=='users');
   for(const c of cols){
     if(!SYNCED[c])SYNCED[c]=new Map();
+    if(!dsLive(c)){PERSIST_WAIT=true;if(Date.now()-PERSIST_WAIT_T>8000){PERSIST_WAIT_T=Date.now();toast('لسه بيجيب آخر البيانات — التعديل هيتحفظ أول ما يخلص (ثواني)')}continue}
     const b=FB.db.batch();let k=0;
     const cur=new Map((S[c]||[]).map(x=>[x.id,x]));
     const ops=[];
@@ -3827,9 +3828,9 @@ function nextCode(cat){const pre=CAT_PREFIX[cat]||'SP';let mx=0;S.parts.forEach(
 function autoCodes(){let ch=false;S.parts.forEach(p=>{const m=String(p.code||'').match(CODE_RE);if(m&&m[1]===CAT_PREFIX[catOf(p)])return;if(p.code&&!m&&!p.ref)p.ref=p.code;p.code=nextCode(catOf(p));ch=true});return ch}
 // قطع الغيار والمستهلكات اللي عليها "أونلاين" بتظهر في صفحة طلب الخدمة العامة (بالصور)
 const webPill=p=>(typeof wrAllowed==='function'&&wrAllowed()&&ONLINE&&can('stock_edit'))?`<button class="pill ${p.web===true?'p-ok':'p-mut'}" data-act="webTg" data-id="${p.id}" title="يظهر في صفحة طلب الخدمة أونلاين" style="border:0;cursor:pointer;justify-self:start">${p.web===true?'🌐 ظاهر أونلاين':'🌐 مخفي أونلاين'}</button>`:(p.web?'<span class="pill p-ok" style="justify-self:start">🌐 أونلاين</span>':'');
-function webCatOnce(){if(window._WC_DONE||!S||!ONLINE||!isStaff()||!SYNCED.parts||!SYNCED.webcat)return;window._WC_DONE=1;try{if(isOwnerU(ME)||can('settings'))wrLoadCfg().then(c=>{if(c&&c.act!==ACTV())return FB.db.doc('meta/webreq').set({act:ACTV()},{merge:true}).then(()=>{c.act=ACTV()})}).catch(()=>{})}catch(e){}const b=JSON.stringify(S.webcat||[]);syncWebCat();if(JSON.stringify(S.webcat||[])!==b)save()}
+function webCatOnce(){if(window._WC_DONE||!S||!ONLINE||!isStaff()||!SYNCED.parts||!SYNCED.webcat||!window.SUB_OK||!dsSrv('parts')||!dsSrv('webcat'))return;window._WC_DONE=1;try{if(isOwnerU(ME)||can('settings'))wrLoadCfg().then(c=>{if(c&&c.act!==ACTV())return FB.db.doc('meta/webreq').set({act:ACTV()},{merge:true}).then(()=>{c.act=ACTV()})}).catch(()=>{})}catch(e){}const b=JSON.stringify(S.webcat||[]);syncWebCat();if(JSON.stringify(S.webcat||[])!==b)save()}
 function syncWebCat(){
-  if(!S||!ONLINE||!isStaff())return;if(!SYNCED.parts||!SYNCED.webcat)return;S.webcat=S.webcat||[];
+  if(!S||!ONLINE||!isStaff())return;if(!SYNCED.parts||!SYNCED.webcat||!window.SUB_OK||!dsSrv('parts')||!dsSrv('webcat'))return;S.webcat=S.webcat||[];
   const ok=typeof wrAllowed==='function'&&wrAllowed();
   const famWeb=p=>catOf(p)==='spare'&&!isKit(p)&&famOf(p).some(x=>x.web===true&&!x.deleted);
   const want=new Map(ok?(S.parts||[]).filter(p=>!p.deleted&&!p.archived&&(p.web===true||(famWeb(p)&&p.web!=='no'))&&(ACTV()!=='maint'||catOf(p)!=='cons')&&(ACTV()!=='cons'||catOf(p)==='cons')).map(p=>[p.id,{id:p.id,name:(p.name||''),cond:catOf(p)==='spare'?(p.condition||'new'):'',fk:catOf(p)==='spare'&&!isKit(p)?famKey(p):'',kind:p.cat==='cons'?'cons':'part',group:p.group||p.ptype||'',brand:p.brand||'',unit:p.unit||'',photo:(p.photo&&p.photo.length<400000)?p.photo:'',sell:p.hidePrice?0:n(p.sell),sin:p.hidePrice?0:pIn(p),hp:!!p.hidePrice,avail:partAvail(p)>0,qty:Math.max(0,Math.floor(partAvail(p))),desc:(p.desc||'').slice(0,200)}]):[]);
@@ -3839,7 +3840,7 @@ function syncWebCat(){
 }
 function syncCatalog(){
   if(!S||!Array.isArray(S.catalog)||(ONLINE&&!isStaff()))return;
-  if(ONLINE&&(!SYNCED.parts||!SYNCED.catalog))return;
+  if(ONLINE&&(!SYNCED.parts||!SYNCED.catalog||!window.SUB_OK||!dsSrv('parts')||!dsSrv('catalog')))return;
   const want=new Map(CONS().filter(p=>p.shop!==false).map(p=>[p.id,{id:p.id,name:p.name,code:p.code||'',unit:p.unit||'',group:p.group||'',photo:p.photo||'',sell:p.hidePrice?0:n(p.sell),hp:!!p.hidePrice,avail:n(p.qty)>0,desc:p.desc||''}]));
   const cur=new Map(S.catalog.map(x=>[x.id,x]));let ch=false;
   for(const [id,x] of want){const o=cur.get(id);if(!o||JSON.stringify(o)!==JSON.stringify(x)){if(o)Object.assign(o,x);else S.catalog.push(x);ch=true}}
@@ -7426,7 +7427,7 @@ let XR_PRE='';
 
 
 /* ---------- فحص التحديثات ---------- */
-const APP_VER='3.31.2';
+const APP_VER='3.31.3';
 async function checkUpdate(){try{if(location.protocol==='file:')return;const t=await (await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APP_VER='([^']+)'/);if(m&&m[1]!==APP_VER)showUpd(m[1])}catch(e){}}
 function showUpd(v){if(document.getElementById('updBar'))return;const b=document.createElement('div');b.id='updBar';b.style.cssText='position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:80;background:#1d2b45;color:#fff;padding:10px 16px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.25);display:flex;gap:12px;align-items:center;font-weight:600;max-width:92vw';b.innerHTML='<span>🔄 فيه نسخة جديدة من السيستم</span><button type="button" style="background:#2b8fb8;color:#fff;border:0;border-radius:10px;padding:6px 14px;font:inherit;cursor:pointer">حدّث دلوقتي</button>';b.querySelector('button').onclick=()=>{location.replace(location.pathname+'?v='+encodeURIComponent(v)+location.hash)};document.body.appendChild(b)}
 setTimeout(checkUpdate,8000);setInterval(checkUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
@@ -8844,7 +8845,8 @@ async function dsSub(c,col,L){
     liveRender();
   }catch(e){toast('مشكلة مزامنة: '+fbErr(e));ready();return}
   ready();if(g!==DS.gen)return;
-  L(col.where('_u','>',firebase.firestore.Timestamp.fromMillis(st.last)),snap=>{
+  st.t0=Date.now();setTimeout(()=>{if(g===DS.gen&&!st.live){st.live=true;dsLiveDone()}},25000);
+  const H=snap=>{
     const ch=snap.docChanges();if(!ch.length){st.first=false;return}
     if(!snap.metadata.fromCache)DS.srv+=ch.length;
     let changed=false;
@@ -8854,8 +8856,14 @@ async function dsSub(c,col,L){
       const {x,u}=dsRead(d.doc);if(u){st.U.set(id,u);if(u>st.last)st.last=u}
       const s=JSON.stringify(x);if(SYNCED[c]?.get(id)===s&&(S[c]||[]).some(y=>y.id===id))return;
       const arr=(S[c]||[]).slice();const i=arr.findIndex(y=>y.id===id);if(i>=0)arr[i]=x;else arr.push(x);S[c]=arr;(SYNCED[c]=SYNCED[c]||new Map()).set(id,s);changed=true});
-    st.first=false;dsSaveSoon(c);if(changed)liveRender()});
+    st.first=false;dsSaveSoon(c);if(changed)liveRender()};
+  UNSUB.push(col.where('_u','>',firebase.firestore.Timestamp.fromMillis(st.last)).onSnapshot({includeMetadataChanges:true},snap=>{if(g!==DS.gen)return;H(snap);if(!snap.metadata.fromCache&&!st.srv){st.srv=true;st.live=true;dsLiveDone()}},e=>toast('مشكلة مزامنة: '+fbErr(e))));
 }
+/* الجهاز ما يكتبش أي حاجة أونلاين غير بعد ما يجيب آخر نسخة من السيرفر — علشان جهاز بنسخة قديمة ما يرجّعش حاجات اتمسحت أو اتخبّت */
+const dsLive=c=>!DS.cols[c]||!!DS.cols[c].live||(typeof navigator!=='undefined'&&navigator.onLine===false);
+const dsSrv=c=>!DS.cols[c]||!!DS.cols[c].srv;
+let PERSIST_WAIT=false,PERSIST_WAIT_T=0;
+function dsLiveDone(){if(!ONLINE||!ME)return;try{webCatOnce()}catch(e){}if(PERSIST_WAIT){PERSIST_WAIT=false;try{save()}catch(e){}}}
 /* المسح: كل مسح بيسيب علامة صغيرة في "deleted" علشان الأجهزة التانية تشيله من عندها */
 async function dsDelListen(L){if(DS.delStarted)return;DS.delStarted=true;const g=DS.gen;
   await Promise.all(DS.loads);if(g!==DS.gen)return;
@@ -11068,7 +11076,7 @@ Object.assign(X9,{wrBig:()=>wrBig(),wrCopy:async()=>{try{await navigator.clipboa
   wrShare:()=>openWa('','اطلب خدمتك من '+BRAND()+' أونلاين من هنا:\n'+webReqUrl()),wrPosterDl:async()=>{await loadQR();if(!window.qrcode)return toast('جرب تاني');wrDownload(await wrPoster(),'QR-'+BRAND()+'.png')}});
 
 /* ---------- رقم الإصدار وإيه الجديد ---------- */
-const RELEASES=[['3.31.2','2027-01-01',['تقدر تختار أنهي حالة من القطعة تظهر للعملاء في صفحة الطلب (🌐 تظهر للعملاء) — الحالة المخفية ما بتظهرش خالص']],['3.31.1','2027-01-01',['القطعة المجمّعة (كيت) بقت جوه شاشة القطعة الجديدة']],['3.31.0','2027-01-01',['قطع الغيار بشكل جديد: القطعة كارت واحد وجواه جدول الحالات (الكمية، خارج العقد، داخل العقد)','إضافة وتعديل القطعة بكل حالاتها من شاشة واحدة، و«+ أضف حالة» جوه نفس الشاشة','صورة القطعة بتظهر على كل الحالات، وتقدر تحط صورة مختلفة لحالة معينة','الأرقام بتتكتب عادي من كيبورد عربي']],['3.30.3','2027-01-01',['صفحة الطلب أونلاين: العميل مش بيشوف الكمية اللي عندك، بس مش بيقدر يطلب أكتر منها']],['3.30.2','2027-01-01',['صفحة الطلب أونلاين: الحالة اللي مفيش منها ولا قطعة مش بتظهر']],['3.30.1','2027-01-01',['صفحة الطلب أونلاين: كل حالات القطعة (جديدة / مجددة / مستعملة) بتظهر في نفس الكارت، وكل حالة بسعرها وكميتها']],['3.30.0','2027-01-01',['صفحة طلب الخدمة أونلاين اتعملت من جديد بشكل شيك زي صفحة طلب المستهلكات، ومش بتسمح تطلب أكتر من المتاح في المخزن','عملاء عقود الصيانة: سعر العقد ظاهر في صفحة الطلب، والعيادة اللي ليها حساب وعقد بتشوف أسعار العقد على طول من «قطع الغيار»','كارت قطعة الغيار في المخزن بقى أوسع ومترتب: كل حالة بكميتها وسعرها وسعر العقد والضمان']],['3.29.1','2027-01-01',['صفحة طلب الخدمة أونلاين: شركة الصيانة مش بيظهر فيها مستهلكات نهائي (حتى لو فيه أصناف قديمة)']],['3.29.0','2027-01-01',['قوائم أسعار مربوطة بالقائمة الأساسية (زي الشركات والكميات): خصم للكل أو سعر لكل صنف + أقل كمية للطلب، ولكل قائمة لينك و QR','صفحة طلب الخدمة أونلاين: المستهلكات بتتشال أول ما السيستم يفتح','زرار «ثبّت أبلكيشن» بيظهر للموظفين بس']],['3.28.1','2027-01-01',['إشعارات الجهاز: التنبيه بيظهر مرة واحدة بس، ومش بيرجع كل ما تفتح السيستم','قائمة التنبيهات: بتعرض الجديد بس، واللي اتشاف قبل كده متطوي تحت']],['3.28.0','2027-01-01',['قطع الغيار بقى ليها سعرين: داخل العقد (Inside) وخارج العقد (Outside)','عميل العقد الساري بياخد سعر العقد أوتوماتيك في الفاتورة وتقرير الصيانة','«🛡️ أسعار العقد» في المخزن: تغيير سريع بنسبة لكل القطع + طباعة قائمة أسعار Inside / Outside']],['3.27.0','2027-01-01',['صور قائمة الأسعار: مهما كان عدد الأصناف كبير، الصور كلها بتوصل للعميل (قبل كده كانت بتتشال من آخر القائمة لما تتقل)','قطع الغيار بحالاتها: الحالة (مستعملة / مجددة…) بتظهر في الفاتورة والبحث وصفحة الطلب أونلاين']],['3.26.1','2027-01-01',['صفحة طلب الخدمة أونلاين: شركة الصيانة مش بيظهر عندها مستهلكات']],['3.26.0','2027-01-01',['QR للعملاء في شركات الصيانة: بيفتح صفحة طلب الخدمة أونلاين','صفحة طلب الخدمة: العميل لازم يحدد مكانه (أو يكتب العنوان) واليوم والساعة','لو العميل ثبّت صفحة الطلب، بتفتح على صفحة الطلب على طول']],['3.25.2','2027-01-01',['تقدر تضيف أكتر من رقم تليفون يظهر على الفواتير والتقارير (من الإعدادات)']],['3.25.1','2027-01-01',['الفاتورة: اتشال جزء المرتب اللي كان بيطلع غلط تحت الإجمالي','عمود الضمان وشروطه بيظهروا بس لو فيه صنف عليه ضمان']],['3.25.0','2026-12-31',['تحويل بضاعة بين الشركات: الصنف بيتربط بنفس الصنف عندك بدل ما يتعمل صنف جديد من غير سعر','المرتجع للمخزن بيرجع على نفس الصنف ونفس القسم','الصور: بتتنقل مرة واحدة بعد ما البيانات تحمّل']],['3.24.1','2026-12-31',['رجوع شكل الموبايل زي ما كان']],['3.24.0','2026-12-31',['الفاتورة: اكتب أي حرف من اسم الصنف أو الكود ويطلعلك على طول — أو اعمل سكان للباركود/QR','الشركة اللي نشاطها «مستهلكات بس» مش هيظهر عندها أي حاجة تخص الصيانة أو قطع الغيار — واللي «صيانة بس» مش هيظهر عندها المستهلكات','شاشة الـ QR بقت مظبوطة على الموبايل']],['3.23.1','2026-12-30',['الصورة بتتحط على كل مقاسات وأحجام الصنف — والأصناف القديمة كمان','صفحة طلب العميل: المنتجات كلها جنب بعض من غير أقسام','لو العميل ثبّت الأبلكيشن من صفحة الطلب، بيفتح على صفحة الطلب على طول']],
+const RELEASES=[['3.31.3','2027-01-02',['حماية المزامنة: أي جهاز بيستنى لحد ما يجيب آخر نسخة من السيرفر قبل ما يحفظ أي حاجة — الجهاز اللي بنسخة قديمة ما بقاش يرجّع أصناف اتخبّت أو يغيّر حاجات اتعدلت من جهاز تاني','صفحة الطلب أونلاين ما بتتحدّثش غير من بيانات السيرفر الأخيرة وبعد ما نشاط الشركة يتحمّل']],['3.31.2','2027-01-01',['تقدر تختار أنهي حالة من القطعة تظهر للعملاء في صفحة الطلب (🌐 تظهر للعملاء) — الحالة المخفية ما بتظهرش خالص']],['3.31.1','2027-01-01',['القطعة المجمّعة (كيت) بقت جوه شاشة القطعة الجديدة']],['3.31.0','2027-01-01',['قطع الغيار بشكل جديد: القطعة كارت واحد وجواه جدول الحالات (الكمية، خارج العقد، داخل العقد)','إضافة وتعديل القطعة بكل حالاتها من شاشة واحدة، و«+ أضف حالة» جوه نفس الشاشة','صورة القطعة بتظهر على كل الحالات، وتقدر تحط صورة مختلفة لحالة معينة','الأرقام بتتكتب عادي من كيبورد عربي']],['3.30.3','2027-01-01',['صفحة الطلب أونلاين: العميل مش بيشوف الكمية اللي عندك، بس مش بيقدر يطلب أكتر منها']],['3.30.2','2027-01-01',['صفحة الطلب أونلاين: الحالة اللي مفيش منها ولا قطعة مش بتظهر']],['3.30.1','2027-01-01',['صفحة الطلب أونلاين: كل حالات القطعة (جديدة / مجددة / مستعملة) بتظهر في نفس الكارت، وكل حالة بسعرها وكميتها']],['3.30.0','2027-01-01',['صفحة طلب الخدمة أونلاين اتعملت من جديد بشكل شيك زي صفحة طلب المستهلكات، ومش بتسمح تطلب أكتر من المتاح في المخزن','عملاء عقود الصيانة: سعر العقد ظاهر في صفحة الطلب، والعيادة اللي ليها حساب وعقد بتشوف أسعار العقد على طول من «قطع الغيار»','كارت قطعة الغيار في المخزن بقى أوسع ومترتب: كل حالة بكميتها وسعرها وسعر العقد والضمان']],['3.29.1','2027-01-01',['صفحة طلب الخدمة أونلاين: شركة الصيانة مش بيظهر فيها مستهلكات نهائي (حتى لو فيه أصناف قديمة)']],['3.29.0','2027-01-01',['قوائم أسعار مربوطة بالقائمة الأساسية (زي الشركات والكميات): خصم للكل أو سعر لكل صنف + أقل كمية للطلب، ولكل قائمة لينك و QR','صفحة طلب الخدمة أونلاين: المستهلكات بتتشال أول ما السيستم يفتح','زرار «ثبّت أبلكيشن» بيظهر للموظفين بس']],['3.28.1','2027-01-01',['إشعارات الجهاز: التنبيه بيظهر مرة واحدة بس، ومش بيرجع كل ما تفتح السيستم','قائمة التنبيهات: بتعرض الجديد بس، واللي اتشاف قبل كده متطوي تحت']],['3.28.0','2027-01-01',['قطع الغيار بقى ليها سعرين: داخل العقد (Inside) وخارج العقد (Outside)','عميل العقد الساري بياخد سعر العقد أوتوماتيك في الفاتورة وتقرير الصيانة','«🛡️ أسعار العقد» في المخزن: تغيير سريع بنسبة لكل القطع + طباعة قائمة أسعار Inside / Outside']],['3.27.0','2027-01-01',['صور قائمة الأسعار: مهما كان عدد الأصناف كبير، الصور كلها بتوصل للعميل (قبل كده كانت بتتشال من آخر القائمة لما تتقل)','قطع الغيار بحالاتها: الحالة (مستعملة / مجددة…) بتظهر في الفاتورة والبحث وصفحة الطلب أونلاين']],['3.26.1','2027-01-01',['صفحة طلب الخدمة أونلاين: شركة الصيانة مش بيظهر عندها مستهلكات']],['3.26.0','2027-01-01',['QR للعملاء في شركات الصيانة: بيفتح صفحة طلب الخدمة أونلاين','صفحة طلب الخدمة: العميل لازم يحدد مكانه (أو يكتب العنوان) واليوم والساعة','لو العميل ثبّت صفحة الطلب، بتفتح على صفحة الطلب على طول']],['3.25.2','2027-01-01',['تقدر تضيف أكتر من رقم تليفون يظهر على الفواتير والتقارير (من الإعدادات)']],['3.25.1','2027-01-01',['الفاتورة: اتشال جزء المرتب اللي كان بيطلع غلط تحت الإجمالي','عمود الضمان وشروطه بيظهروا بس لو فيه صنف عليه ضمان']],['3.25.0','2026-12-31',['تحويل بضاعة بين الشركات: الصنف بيتربط بنفس الصنف عندك بدل ما يتعمل صنف جديد من غير سعر','المرتجع للمخزن بيرجع على نفس الصنف ونفس القسم','الصور: بتتنقل مرة واحدة بعد ما البيانات تحمّل']],['3.24.1','2026-12-31',['رجوع شكل الموبايل زي ما كان']],['3.24.0','2026-12-31',['الفاتورة: اكتب أي حرف من اسم الصنف أو الكود ويطلعلك على طول — أو اعمل سكان للباركود/QR','الشركة اللي نشاطها «مستهلكات بس» مش هيظهر عندها أي حاجة تخص الصيانة أو قطع الغيار — واللي «صيانة بس» مش هيظهر عندها المستهلكات','شاشة الـ QR بقت مظبوطة على الموبايل']],['3.23.1','2026-12-30',['الصورة بتتحط على كل مقاسات وأحجام الصنف — والأصناف القديمة كمان','صفحة طلب العميل: المنتجات كلها جنب بعض من غير أقسام','لو العميل ثبّت الأبلكيشن من صفحة الطلب، بيفتح على صفحة الطلب على طول']],
  ['3.23.0','2026-12-30',['صورة أي مقاس بتتحط لوحدها على كل مقاسات نفس المنتج (إلا المقاس اللي ليه صورته)','صفحة الطلب عند العميل بقت كروت بالصور زي المخزن، والمقاسات في كارت واحد','اللوكيشن (أو العنوان) وميعاد التوصيل بقوا لازم في الطلب','طباعة قائمة الأسعار بقت كتالوج كروت بالصور (وفيه اختيار الجدول)']],
 ['3.22.2','2026-12-27',['🖼️ صورة قائمة الأسعار بقت صفحات A4 منظمة (جدول بالصورة والاسم والوحدة والسعر، متقسم بالفئات، ورقم الصفحة) بدل صورة طويلة — والـ PDF نفس الصفحات']],
  ['3.22.1','2026-12-26',['📦 العميل مش هيقدر يطلب أكتر من الكمية الموجودة في المخزن، والصنف اللي خلص بيظهر «خلصان» ومش بيتطلب']],
